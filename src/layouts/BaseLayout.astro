@@ -1,0 +1,50 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config/site';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import SearchModal from '../components/search/SearchModal.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE.description } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.shortTitle}` : SITE.title;
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme={SITE.defaultTheme}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    <script is:inline define:vars={{ defaultTheme: SITE.defaultTheme }}>
+      (function () {
+        try {
+          var saved = localStorage.getItem('site-theme');
+          var allowed = ['sky-blue', 'pure-light', 'warm-paper', 'dark'];
+          if (saved && allowed.indexOf(saved) !== -1) {
+            document.documentElement.dataset.theme = saved;
+          } else {
+            document.documentElement.dataset.theme = defaultTheme;
+          }
+        } catch (e) {
+          document.documentElement.dataset.theme = defaultTheme;
+        }
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <Header />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+    <SearchModal />
+  </body>
+</html>

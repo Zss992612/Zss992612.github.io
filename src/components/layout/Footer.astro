@@ -1,0 +1,17 @@
+---
+import { SITE } from '../../config/site';
+---
+
+<footer class="mt-16 border-t border-[var(--border-default)] bg-[var(--bg-surface)]">
+  <div class="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-3 px-4 py-6 sm:px-6 text-sm text-[var(--text-secondary)]">
+    <p>
+      © {new Date().getFullYear()} {SITE.author} · {SITE.shortTitle}（纯静态构建，面向多 AI 协作维护）
+    </p>
+    <div class="flex items-center gap-4">
+      <a href="/timeline/" class="hover:text-[var(--accent-primary)] transition-colors">时间流</a>
+      <a href="/projects/" class="hover:text-[var(--accent-primary)] transition-colors">项目集</a>
+      <a href="/tags/" class="hover:text-[var(--accent-primary)] transition-colors">标签</a>
+      <a href="/rss.xml" class="hover:text-[var(--accent-primary)] transition-colors">RSS</a>
+    </div>
+  </div>
+</footer>

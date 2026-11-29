@@ -1,0 +1,122 @@
+---
+import { SITE } from '../../config/site';
+---
+
+<div class="relative" data-theme-switcher>
+  <button
+    type="button"
+    id="theme-switcher-btn"
+    aria-haspopup="true"
+    aria-expanded="false"
+    aria-label="切换主题配色"
+    class="inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--bg-subtle)]"
+  >
+    <span
+      id="theme-current-swatch"
+      class="h-3 w-3 rounded-full border border-[var(--border-default)]"
+      style="background-color: var(--accent-primary);"
+    ></span>
+    <span id="theme-current-label" class="hidden sm:inline">晴空蓝</span>
+    <svg class="h-3.5 w-3.5 text-[var(--text-secondary)]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+    </svg>
+  </button>
+
+  <div
+    id="theme-switcher-menu"
+    role="menu"
+    aria-labelledby="theme-switcher-btn"
+    class="hidden absolute right-0 mt-2 w-56 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-1.5 shadow-[var(--shadow-card-hover)] z-50"
+  >
+    <div class="px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)]">
+      主题配色预设
+    </div>
+    {SITE.themes.map((theme) => (
+      <button
+        type="button"
+        role="menuitemradio"
+        aria-checked="false"
+        data-theme-option={theme.id}
+        data-theme-label={theme.label}
+        class="w-full flex items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors cursor-pointer hover:bg-[var(--bg-subtle)]"
+      >
+        <span
+          class="mt-1 h-3.5 w-3.5 shrink-0 rounded-full border border-[var(--border-default)]"
+          style={`background-color: var(--swatch-${theme.id});`}
+        ></span>
+        <span class="flex-1 min-w-0">
+          <span class="block text-sm font-medium text-[var(--text-primary)]">{theme.label}</span>
+          <span class="block text-xs text-[var(--text-secondary)] truncate">{theme.description}</span>
+        </span>
+        <span class="theme-check hidden text-xs font-bold text-[var(--accent-primary)] mt-0.5">✓</span>
+      </button>
+    ))}
+  </div>
+</div>
+
+<script>
+  function initThemeSwitcher() {
+    const btn = document.getElementById('theme-switcher-btn');
+    const menu = document.getElementById('theme-switcher-menu');
+    const labelEl = document.getElementById('theme-current-label');
+    const options = document.querySelectorAll<HTMLButtonElement>('[data-theme-option]');
+
+    if (!btn || !menu) return;
+
+    const syncUI = (activeTheme: string) => {
+      options.forEach((opt) => {
+        const isCurrent = opt.dataset.themeOption === activeTheme;
+        opt.setAttribute('aria-checked', String(isCurrent));
+        opt.classList.toggle('bg-[var(--accent-soft)]', isCurrent);
+        const check = opt.querySelector('.theme-check');
+        if (check) check.classList.toggle('hidden', !isCurrent);
+        if (isCurrent && labelEl && opt.dataset.themeLabel) {
+          labelEl.textContent = opt.dataset.themeLabel;
+        }
+      });
+    };
+
+    const current = document.documentElement.dataset.theme || 'sky-blue';
+    syncUI(current);
+
+    const closeMenu = () => {
+      menu.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+    };
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !willOpen);
+      btn.setAttribute('aria-expanded', String(willOpen));
+    });
+
+    options.forEach((opt) => {
+      opt.addEventListener('click', () => {
+        const themeId = opt.dataset.themeOption;
+        if (!themeId) return;
+        document.documentElement.dataset.theme = themeId;
+        try {
+          localStorage.setItem('site-theme', themeId);
+        } catch {
+          // 忽略隐私模式存储限制
+        }
+        syncUI(themeId);
+        closeMenu();
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      const target = e.target as Node | null;
+      if (target && !menu.contains(target) && !btn.contains(target)) {
+        closeMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMenu();
+    });
+  }
+
+  initThemeSwitcher();
+</script>

@@ -1,0 +1,41 @@
+---
+import { render } from 'astro:content';
+import NoteLayout from '../../layouts/NoteLayout.astro';
+import { getProjectMap, getPublishedNotes, type NoteEntry } from '../../utils/content';
+
+export async function getStaticPaths() {
+  const notes = await getPublishedNotes();
+  return notes.map((note, idx) => ({
+    params: { slug: note.id },
+    props: {
+      note,
+      prevNote: idx > 0 ? notes[idx - 1] : undefined,
+      nextNote: idx < notes.length - 1 ? notes[idx + 1] : undefined,
+    },
+  }));
+}
+
+interface Props {
+  note: NoteEntry;
+  prevNote?: NoteEntry;
+  nextNote?: NoteEntry;
+}
+
+const { note, prevNote, nextNote } = Astro.props;
+const [{ Content, headings }, projectMap] = await Promise.all([
+  render(note),
+  getProjectMap(),
+]);
+
+const project = note.data.project ? projectMap.get(note.data.project) : undefined;
+---
+
+<NoteLayout
+  note={note}
+  project={project}
+  headings={headings}
+  prevNote={prevNote}
+  nextNote={nextNote}
+>
+  <Content />
+</NoteLayout>

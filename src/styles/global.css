@@ -1,0 +1,193 @@
+@import "tailwindcss";
+@import "./themes.css";
+
+@layer base {
+  html {
+    font-family: "PingFang SC", "HarmonyOS Sans SC", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    min-height: 100vh;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--text-primary);
+  }
+}
+
+.card-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.2s ease;
+}
+
+.card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* 笔记与项目介绍阅读排版 */
+.prose-note {
+  color: var(--text-primary);
+  font-size: 1rem;
+  line-height: 1.75;
+  max-width: 760px;
+}
+
+.prose-note > :first-child {
+  margin-top: 0;
+}
+
+.prose-note h2 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.35;
+  margin-top: 2.25rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border-default);
+  scroll-margin-top: 5.5rem;
+}
+
+.prose-note h3 {
+  font-size: 1.18rem;
+  font-weight: 650;
+  line-height: 1.4;
+  margin-top: 1.7rem;
+  margin-bottom: 0.65rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.prose-note p {
+  margin-top: 0.95rem;
+  margin-bottom: 0.95rem;
+  color: var(--text-primary);
+}
+
+.prose-note ul,
+.prose-note ol {
+  margin: 0.95rem 0;
+  padding-left: 1.5rem;
+}
+
+.prose-note ul {
+  list-style-type: disc;
+}
+
+.prose-note ol {
+  list-style-type: decimal;
+}
+
+.prose-note li {
+  margin: 0.4rem 0;
+}
+
+.prose-note li::marker {
+  color: var(--accent-primary);
+}
+
+.prose-note a {
+  color: var(--accent-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose-note a:hover {
+  color: var(--accent-hover);
+}
+
+.prose-note blockquote {
+  margin: 1.25rem 0;
+  padding: 0.75rem 1.1rem;
+  border-left: 3px solid var(--accent-primary);
+  background-color: var(--bg-subtle);
+  border-radius: 0 0.75rem 0.75rem 0;
+  color: var(--text-secondary);
+}
+
+.prose-note blockquote p {
+  margin: 0.25rem 0;
+  color: inherit;
+}
+
+.prose-note :not(pre) > code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875em;
+  background-color: var(--bg-code-inline);
+  color: var(--accent-primary);
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border-code);
+}
+
+.prose-note .code-block-wrapper {
+  position: relative;
+  margin: 1.25rem 0;
+}
+
+.prose-note pre {
+  background-color: var(--bg-code-block) !important;
+  border: 1px solid var(--border-code);
+  border-radius: 0.875rem;
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.prose-note .copy-code-btn {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.6rem;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.45rem;
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-default);
+  cursor: pointer;
+  opacity: 0.85;
+  transition: all 0.15s ease;
+}
+
+.prose-note .copy-code-btn:hover {
+  opacity: 1;
+  color: var(--accent-primary);
+  border-color: var(--border-hover);
+}
+
+.prose-note table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  font-size: 0.925rem;
+}
+
+.prose-note th,
+.prose-note td {
+  border: 1px solid var(--border-default);
+  padding: 0.55rem 0.8rem;
+  text-align: left;
+}
+
+.prose-note th {
+  background-color: var(--bg-subtle);
+  font-weight: 600;
+}
+
+.prose-note hr {
+  border: none;
+  border-top: 1px solid var(--border-default);
+  margin: 2rem 0;
+}

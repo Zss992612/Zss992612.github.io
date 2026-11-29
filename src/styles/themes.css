@@ -1,0 +1,180 @@
+/* 语义化主题变量（Design Tokens）— 所有组件必须引用变量，禁止硬编码色值 */
+
+:root,
+[data-theme="sky-blue"] {
+  color-scheme: light;
+  --bg-page: #F6F9FC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EDF3FA;
+  --bg-overlay: rgba(15, 23, 42, 0.36);
+  --bg-header: rgba(255, 255, 255, 0.86);
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  --border-default: #DCE6F2;
+  --border-hover: #B6CCE8;
+
+  --accent-primary: #2563EB;
+  --accent-hover: #1D4ED8;
+  --accent-soft: #DBEAFE;
+  --accent-on-primary: #FFFFFF;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(37, 99, 235, 0.04);
+  --shadow-card-hover: 0 6px 20px rgba(37, 99, 235, 0.09), 0 2px 6px rgba(15, 23, 42, 0.05);
+
+  --bg-code-inline: #EFF6FF;
+  --bg-code-block: #F8FAFC;
+  --border-code: #DCE6F2;
+
+  --status-active-bg: #DBEAFE;
+  --status-active-text: #1D4ED8;
+  --status-done-bg: #DCFCE7;
+  --status-done-text: #15803D;
+  --status-maintain-bg: #E0F2FE;
+  --status-maintain-text: #0369A1;
+  --status-archive-bg: #F1F5F9;
+  --status-archive-text: #475569;
+
+  --proj-blue-bg: #DBEAFE;
+  --proj-blue-text: #1D4ED8;
+  --proj-teal-bg: #CCFBF1;
+  --proj-teal-text: #0F766E;
+  --proj-amber-bg: #FEF3C7;
+  --proj-amber-text: #B45309;
+  --proj-purple-bg: #EDE9FE;
+  --proj-purple-text: #6D28D9;
+
+  --swatch-sky-blue: #2563EB;
+  --swatch-pure-light: #334155;
+  --swatch-warm-paper: #0D9488;
+  --swatch-dark: #0B1120;
+}
+
+[data-theme="pure-light"] {
+  color-scheme: light;
+  --bg-page: #F8F9FA;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F3F5;
+  --bg-overlay: rgba(17, 24, 39, 0.36);
+  --bg-header: rgba(255, 255, 255, 0.88);
+
+  --text-primary: #111827;
+  --text-secondary: #4B5563;
+  --text-muted: #6B7280;
+
+  --border-default: #E5E7EB;
+  --border-hover: #CBD5E1;
+
+  --accent-primary: #334155;
+  --accent-hover: #1E293B;
+  --accent-soft: #E2E8F0;
+  --accent-on-primary: #FFFFFF;
+
+  --shadow-card: 0 1px 2px rgba(17, 24, 39, 0.04), 0 4px 12px rgba(17, 24, 39, 0.03);
+  --shadow-card-hover: 0 6px 20px rgba(17, 24, 39, 0.07), 0 2px 6px rgba(17, 24, 39, 0.04);
+
+  --bg-code-inline: #F1F5F9;
+  --bg-code-block: #F8FAFC;
+  --border-code: #E5E7EB;
+
+  --status-active-bg: #E2E8F0;
+  --status-active-text: #1E293B;
+  --status-done-bg: #DCFCE7;
+  --status-done-text: #166534;
+  --status-maintain-bg: #F1F5F9;
+  --status-maintain-text: #334155;
+  --status-archive-bg: #F3F4F6;
+  --status-archive-text: #6B7280;
+}
+
+[data-theme="warm-paper"] {
+  color-scheme: light;
+  --bg-page: #FAF8F5;
+  --bg-surface: #FFFDF9;
+  --bg-subtle: #F2EDE4;
+  --bg-overlay: rgba(28, 25, 23, 0.38);
+  --bg-header: rgba(255, 253, 249, 0.88);
+
+  --text-primary: #1C1917;
+  --text-secondary: #57534E;
+  --text-muted: #78716C;
+
+  --border-default: #E7E0D5;
+  --border-hover: #D6CBB9;
+
+  --accent-primary: #0D9488;
+  --accent-hover: #0F766E;
+  --accent-soft: #CCFBF1;
+  --accent-on-primary: #FFFFFF;
+
+  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.04), 0 4px 12px rgba(120, 113, 108, 0.05);
+  --shadow-card-hover: 0 6px 20px rgba(13, 148, 136, 0.09), 0 2px 6px rgba(28, 25, 23, 0.05);
+
+  --bg-code-inline: #F2EDE4;
+  --bg-code-block: #F7F3EC;
+  --border-code: #E7E0D5;
+
+  --status-active-bg: #CCFBF1;
+  --status-active-text: #0F766E;
+  --status-done-bg: #DCFCE7;
+  --status-done-text: #15803D;
+  --status-maintain-bg: #FEF3C7;
+  --status-maintain-text: #B45309;
+  --status-archive-bg: #F2EDE4;
+  --status-archive-text: #57534E;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-page: #0B1120;
+  --bg-surface: #131C31;
+  --bg-subtle: #1E293B;
+  --bg-overlay: rgba(2, 6, 23, 0.72);
+  --bg-header: rgba(19, 28, 49, 0.86);
+
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+
+  --border-default: #26354D;
+  --border-hover: #3B5278;
+
+  --accent-primary: #60A5FA;
+  --accent-hover: #93C5FD;
+  --accent-soft: #172A4A;
+  --accent-on-primary: #0B1120;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 4px 14px rgba(0, 0, 0, 0.22);
+  --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(96, 165, 250, 0.1);
+
+  --bg-code-inline: #1E293B;
+  --bg-code-block: #0F172A;
+  --border-code: #26354D;
+
+  --status-active-bg: #172A4A;
+  --status-active-text: #93C5FD;
+  --status-done-bg: #143326;
+  --status-done-text: #6EE7B7;
+  --status-maintain-bg: #163047;
+  --status-maintain-text: #7DD3FC;
+  --status-archive-bg: #1E293B;
+  --status-archive-text: #94A3B8;
+
+  --proj-blue-bg: #172A4A;
+  --proj-blue-text: #93C5FD;
+  --proj-teal-bg: #133534;
+  --proj-teal-text: #5EEAD4;
+  --proj-amber-bg: #3B2912;
+  --proj-amber-text: #FCD34D;
+  --proj-purple-bg: #2B1F4A;
+  --proj-purple-text: #C4B5FD;
+}
+
+/* Shiki 双主题代码高亮适配 */
+[data-theme="dark"] .astro-code,
+[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--bg-code-block) !important;
+}

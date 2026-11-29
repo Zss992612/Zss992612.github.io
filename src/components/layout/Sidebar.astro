@@ -1,0 +1,104 @@
+---
+import { SITE } from '../../config/site';
+import type { ProjectWithCount, TagWithCount } from '../../utils/content';
+
+interface Props {
+  projects: ProjectWithCount[];
+  tags: TagWithCount[];
+  activeTag?: string;
+}
+
+const { projects, tags, activeTag } = Astro.props;
+const pathname = Astro.url.pathname;
+---
+
+<aside class="hidden lg:block w-64 shrink-0">
+  <div class="sticky top-22 space-y-5">
+    <div class="card-surface p-4">
+      <div class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2.5">
+        浏览维度
+      </div>
+      <nav aria-label="侧边导航" class="space-y-1">
+        {SITE.nav.map((item) => {
+          const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+          return (
+            <a
+              href={item.href}
+              class:list={[
+                'flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition-colors',
+                active
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
+              ]}
+            >
+              <span>{item.label}</span>
+              <span class="text-xs opacity-60">→</span>
+            </a>
+          );
+        })}
+      </nav>
+    </div>
+
+    <div class="card-surface p-4">
+      <div class="flex items-center justify-between mb-2.5">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          项目集
+        </span>
+        <a href="/projects/" class="text-xs text-[var(--accent-primary)] hover:underline">
+          全部
+        </a>
+      </div>
+      <div class="space-y-1.5">
+        {projects.map(({ entry, noteCount }) => (
+          <a
+            href={`/projects/${entry.id}/`}
+            class:list={[
+              'flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-sm transition-colors',
+              pathname === `/projects/${entry.id}/`
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)] font-medium'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
+            ]}
+          >
+            <span class="flex items-center gap-2 min-w-0">
+              <span class="shrink-0">{entry.data.icon}</span>
+              <span class="truncate">{entry.data.title}</span>
+            </span>
+            <span class="shrink-0 rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-xs text-[var(--text-muted)]">
+              {noteCount}
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <div class="card-surface p-4">
+      <div class="flex items-center justify-between mb-2.5">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          热门标签
+        </span>
+        <a href="/tags/" class="text-xs text-[var(--accent-primary)] hover:underline">
+          全部
+        </a>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        {tags.slice(0, 10).map(({ tag, count }) => {
+          const isCurrent = activeTag === tag;
+          return (
+            <a
+              href={`/tags/${encodeURIComponent(tag)}/`}
+              class:list={[
+                'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-colors border',
+                isCurrent
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                  : 'border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]',
+              ]}
+            >
+              <span>#{tag}</span>
+              <span class="opacity-70">{count}</span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+</aside>

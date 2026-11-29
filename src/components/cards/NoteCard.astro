@@ -1,0 +1,72 @@
+---
+import type { NoteEntry, ProjectEntry } from '../../utils/content';
+import { formatDate, getEffectiveDate } from '../../utils/content';
+
+interface Props {
+  note: NoteEntry;
+  project?: ProjectEntry;
+}
+
+const { note, project } = Astro.props;
+const effectiveDate = getEffectiveDate(note);
+const isUpdated = Boolean(
+  note.data.updatedDate &&
+    formatDate(note.data.updatedDate) !== formatDate(note.data.pubDate),
+);
+---
+
+<article class="card-surface card-interactive p-5 flex flex-col gap-3">
+  <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+    <div class="flex items-center gap-2">
+      <time datetime={effectiveDate.toISOString()} class="font-medium text-[var(--text-secondary)]">
+        {isUpdated ? `更新于 ${formatDate(effectiveDate)}` : formatDate(effectiveDate)}
+      </time>
+      {note.data.draft && (
+        <span class="rounded-full bg-[var(--status-archive-bg)] px-2 py-0.5 font-medium text-[var(--status-archive-text)]">
+          草稿
+        </span>
+      )}
+    </div>
+
+    {project && (
+      <a
+        href={`/projects/${project.id}/`}
+        class="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-medium text-[var(--accent-primary)] hover:opacity-90 transition-opacity"
+      >
+        <span>{project.data.icon}</span>
+        <span>{project.data.title}</span>
+      </a>
+    )}
+  </div>
+
+  <div>
+    <h3 class="text-lg font-bold leading-snug text-[var(--text-primary)]">
+      <a href={`/notes/${note.id}/`} class="hover:text-[var(--accent-primary)] transition-colors">
+        {note.data.title}
+      </a>
+    </h3>
+    <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)] line-clamp-2">
+      {note.data.description}
+    </p>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+    <div class="flex flex-wrap gap-1.5">
+      {note.data.tags.map((tag) => (
+        <a
+          href={`/tags/${encodeURIComponent(tag)}/`}
+          class="rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--accent-primary)] transition-colors"
+        >
+          #{tag}
+        </a>
+      ))}
+    </div>
+
+    <a
+      href={`/notes/${note.id}/`}
+      class="text-xs font-medium text-[var(--accent-primary)] hover:underline shrink-0"
+    >
+      阅读全文 →
+    </a>
+  </div>
+</article>

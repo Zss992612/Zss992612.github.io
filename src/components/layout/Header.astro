@@ -1,0 +1,134 @@
+---
+import { SITE } from '../../config/site';
+import ThemeSwitcher from './ThemeSwitcher.astro';
+
+const pathname = Astro.url.pathname;
+
+function isActive(href: string): boolean {
+  if (href === '/') return pathname === '/';
+  return pathname.startsWith(href);
+}
+---
+
+<header
+  class="sticky top-0 z-40 border-b border-[var(--border-default)] backdrop-blur-md"
+  style="background-color: var(--bg-header);"
+>
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <div class="flex items-center gap-6">
+      <a href="/" class="flex items-center gap-2.5 group">
+        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-[var(--accent-on-primary)] text-sm font-bold shadow-sm">
+          知
+        </span>
+        <span class="text-base font-bold tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">
+          {SITE.shortTitle}
+        </span>
+      </a>
+
+      <nav aria-label="主导航" class="hidden md:flex items-center gap-1">
+        {SITE.nav.map((item) => {
+          const active = isActive(item.href);
+          return (
+            <a
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'rounded-xl px-3 py-1.5 text-sm font-medium transition-colors',
+                active
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })}
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        data-open-search
+        aria-label="打开全局搜索"
+        class="inline-flex items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm text-[var(--text-secondary)] transition-colors cursor-pointer hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
+      >
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <span class="hidden sm:inline">搜索笔记</span>
+        <kbd class="hidden sm:inline-block rounded-md border border-[var(--border-default)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[11px] font-mono text-[var(--text-muted)]">
+          ⌘K
+        </kbd>
+      </button>
+
+      <ThemeSwitcher />
+
+      <a
+        href="/rss.xml"
+        title="RSS 订阅"
+        aria-label="RSS 订阅"
+        class="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--accent-primary)]"
+      >
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 11a9 9 0 019 9M4 4a16 16 0 0116 16M6 19a1 1 0 11-2 0 1 1 0 012 0z" />
+        </svg>
+      </a>
+
+      <button
+        type="button"
+        id="mobile-nav-toggle"
+        aria-label="打开菜单"
+        aria-expanded="false"
+        class="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer"
+      >
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div
+    id="mobile-nav-drawer"
+    class="hidden md:hidden border-t border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-3"
+  >
+    <nav aria-label="移动端导航" class="flex flex-col gap-1">
+      {SITE.nav.map((item) => {
+        const active = isActive(item.href);
+        return (
+          <a
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            class:list={[
+              'rounded-xl px-3 py-2 text-sm font-medium transition-colors',
+              active
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
+            ]}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+      <a
+        href="/rss.xml"
+        class="rounded-xl px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+      >
+        RSS 订阅
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggleBtn = document.getElementById('mobile-nav-toggle');
+  const drawer = document.getElementById('mobile-nav-drawer');
+
+  toggleBtn?.addEventListener('click', () => {
+    if (!drawer) return;
+    const isHidden = drawer.classList.contains('hidden');
+    drawer.classList.toggle('hidden', !isHidden);
+    toggleBtn.setAttribute('aria-expanded', String(isHidden));
+  });
+</script>

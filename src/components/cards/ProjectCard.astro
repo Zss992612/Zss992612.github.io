@@ -1,0 +1,54 @@
+---
+import type { ProjectEntry } from '../../utils/content';
+
+interface Props {
+  project: ProjectEntry;
+  noteCount: number;
+}
+
+const { project, noteCount } = Astro.props;
+
+const statusClassMap: Record<ProjectEntry['data']['status'], string> = {
+  进行中: 'bg-[var(--status-active-bg)] text-[var(--status-active-text)]',
+  已完成: 'bg-[var(--status-done-bg)] text-[var(--status-done-text)]',
+  长期维护: 'bg-[var(--status-maintain-bg)] text-[var(--status-maintain-text)]',
+  已归档: 'bg-[var(--status-archive-bg)] text-[var(--status-archive-text)]',
+};
+---
+
+<a
+  href={`/projects/${project.id}/`}
+  class="card-surface card-interactive p-5 flex flex-col justify-between gap-4 group"
+>
+  <div class="space-y-3">
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-default)] text-xl">
+        {project.data.icon}
+      </div>
+      <span
+        class:list={[
+          'inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold',
+          statusClassMap[project.data.status],
+        ]}
+      >
+        {project.data.status}
+      </span>
+    </div>
+
+    <div>
+      <h3 class="text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">
+        {project.data.title}
+      </h3>
+      <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)] line-clamp-2">
+        {project.data.description}
+      </p>
+    </div>
+  </div>
+
+  <div class="flex items-center justify-between border-t border-[var(--border-default)] pt-3 text-xs text-[var(--text-secondary)]">
+    <span class="font-medium">关联 {noteCount} 篇笔记</span>
+    <span class="text-[var(--accent-primary)] font-medium group-hover:translate-x-0.5 transition-transform">
+      查看项目 →
+    </span>
+  </div>
+</a>

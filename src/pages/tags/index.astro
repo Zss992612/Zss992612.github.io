@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Sidebar from '../../components/layout/Sidebar.astro';
+import { getAllTagsWithCounts, getProjectsWithCounts } from '../../utils/content';
+
+const [tags, projects] = await Promise.all([
+  getAllTagsWithCounts(),
+  getProjectsWithCounts(),
+]);
+---
+
+<BaseLayout title="标签筛选" description="按主题标签聚合与筛选知识笔记。">
+  <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+      <Sidebar projects={projects} tags={tags} />
+
+      <div class="flex-1 min-w-0 w-full space-y-6">
+        <header class="card-surface p-6">
+          <h1 class="text-2xl font-extrabold text-[var(--text-primary)]">主题标签</h1>
+          <p class="mt-1.5 text-sm text-[var(--text-secondary)]">
+            共 {tags.length} 个主题标签。点击任意标签即可筛选对应笔记。
+          </p>
+        </header>
+
+        <div class="card-surface p-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            {tags.map(({ tag, count }) => (
+              <a
+                href={`/tags/${encodeURIComponent(tag)}/`}
+                class="flex items-center justify-between rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-primary)] transition-colors"
+              >
+                <span>#{tag}</span>
+                <span class="rounded-full bg-[var(--bg-surface)] px-2.5 py-0.5 text-xs text-[var(--text-secondary)] border border-[var(--border-default)]">
+                  {count} 篇
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

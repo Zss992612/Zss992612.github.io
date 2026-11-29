@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Sidebar from '../../components/layout/Sidebar.astro';
+import NoteCard from '../../components/cards/NoteCard.astro';
+import {
+  getAllTagsWithCounts,
+  getProjectMap,
+  getProjectsWithCounts,
+  getPublishedNotes,
+} from '../../utils/content';
+
+export async function getStaticPaths() {
+  const tags = await getAllTagsWithCounts();
+  return tags.map(({ tag }) => ({
+    params: { tag },
+    props: { tag },
+  }));
+}
+
+interface Props {
+  tag: string;
+}
+
+const { tag } = Astro.props;
+
+const [allNotes, projects, allTags, projectMap] = await Promise.all([
+  getPublishedNotes(),
+  getProjectsWithCounts(),
+  getAllTagsWithCounts(),
+  getProjectMap(),
+]);
+
+const matchingNotes = allNotes.filter((note) => note.data.tags.includes(tag));
+---
+
+<BaseLayout title={`标签：#${tag}`} description={`包含标签 #${tag} 的全部知识笔记（共 ${matchingNotes.length} 篇）。`}>
+  <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+      <Sidebar projects={projects} tags={allTags} activeTag={tag} />
+
+      <div class="flex-1 min-w-0 w-full space-y-6">
+        <header class="card-surface p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-medium text-[var(--text-muted)]">标签筛选</div>
+              <h1 class="mt-1 text-2xl font-extrabold text-[var(--text-primary)]">
+                #{tag}
+                <span class="ml-2 text-base font-medium text-[var(--text-secondary)]">
+                  （{matchingNotes.length} 篇）
+                </span>
+              </h1>
+            </div>
+            <a href="/tags/" class="text-sm font-medium text-[var(--accent-primary)] hover:underline">
+              查看全部标签 →
+            </a>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-[var(--border-default)]">
+            {allTags.map((item) => {
+              const active = item.tag === tag;
+              return (
+                <a
+                  href={`/tags/${encodeURIComponent(item.tag)}/`}
+                  class:list={[
+                    'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium border transition-colors',
+                    active
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                      : 'border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]',
+                  ]}
+                >
+                  <span>#{item.tag}</span>
+                  <span class="opacity-70">{item.count}</span>
+                </a>
+              );
+            })}
+          </div>
+        </header>
+
+        <div class="space-y-4">
+          {matchingNotes.map((note) => (
+            <NoteCard
+              note={note}
+              project={note.data.project ? projectMap.get(note.data.project) : undefined}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,67 @@
+---
+import type { NoteEntry, ProjectEntry } from '../../utils/content';
+import { formatDate, getEffectiveDate } from '../../utils/content';
+
+interface Props {
+  note: NoteEntry;
+  project?: ProjectEntry;
+}
+
+const { note, project } = Astro.props;
+const effectiveDate = getEffectiveDate(note);
+const isUpdated = Boolean(
+  note.data.updatedDate &&
+    formatDate(note.data.updatedDate) !== formatDate(note.data.pubDate),
+);
+---
+
+<article class="relative pl-6 sm:pl-8 pb-6 last:pb-0">
+  <span
+    aria-hidden="true"
+    class="absolute left-0 top-2 h-3 w-3 rounded-full border-2 border-[var(--accent-primary)] bg-[var(--bg-surface)]"
+  ></span>
+
+  <div class="card-surface card-interactive p-4 sm:p-5 space-y-2.5">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+      <div class="flex items-center gap-2">
+        <time datetime={effectiveDate.toISOString()} class="font-mono font-medium">
+          {formatDate(effectiveDate)}
+        </time>
+        <span class="rounded-md bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[11px] text-[var(--text-muted)]">
+          {isUpdated ? '最近更新' : '首次发布'}
+        </span>
+      </div>
+
+      {project && (
+        <a
+          href={`/projects/${project.id}/`}
+          class="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-medium text-[var(--accent-primary)] hover:opacity-90 transition-opacity"
+        >
+          <span>{project.data.icon}</span>
+          <span>{project.data.title}</span>
+        </a>
+      )}
+    </div>
+
+    <h3 class="text-base sm:text-lg font-bold text-[var(--text-primary)]">
+      <a href={`/notes/${note.id}/`} class="hover:text-[var(--accent-primary)] transition-colors">
+        {note.data.title}
+      </a>
+    </h3>
+
+    <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+      {note.data.description}
+    </p>
+
+    <div class="flex flex-wrap gap-1.5 pt-0.5">
+      {note.data.tags.map((tag) => (
+        <a
+          href={`/tags/${encodeURIComponent(tag)}/`}
+          class="rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--accent-primary)] transition-colors"
+        >
+          #{tag}
+        </a>
+      ))}
+    </div>
+  </div>
+</article>
