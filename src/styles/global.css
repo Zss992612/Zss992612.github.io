@@ -42,7 +42,7 @@
   color: var(--text-primary);
   font-size: 1rem;
   line-height: 1.75;
-  max-width: 760px;
+  max-width: 100%;
 }
 
 .prose-note > :first-child {
@@ -53,10 +53,8 @@
   font-size: 1.45rem;
   font-weight: 700;
   line-height: 1.35;
-  margin-top: 2.25rem;
-  margin-bottom: 0.9rem;
-  padding-bottom: 0.4rem;
-  border-bottom: 1px solid var(--border-default);
+  margin-top: 2.5rem;
+  margin-bottom: 0.85rem;
   scroll-margin-top: 5.5rem;
 }
 
@@ -137,13 +135,14 @@
 }
 
 .prose-note pre {
-  background-color: var(--bg-code-block) !important;
+  background-color: var(--bg-surface) !important;
   border: 1px solid var(--border-code);
   border-radius: 0.875rem;
   padding: 1rem 1.15rem;
   overflow-x: auto;
   font-size: 0.875rem;
   line-height: 1.6;
+  box-shadow: var(--shadow-card);
 }
 
 .prose-note .copy-code-btn {
@@ -153,18 +152,39 @@
   font-size: 0.75rem;
   padding: 0.2rem 0.55rem;
   border-radius: 0.45rem;
-  background-color: var(--bg-surface);
+  background-color: var(--bg-subtle);
   color: var(--text-secondary);
   border: 1px solid var(--border-default);
   cursor: pointer;
-  opacity: 0.85;
-  transition: all 0.15s ease;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.prose-note .code-block-wrapper:hover .copy-code-btn,
+.prose-note .copy-code-btn:focus-visible,
+.prose-note .copy-code-btn.is-copied {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .prose-note .copy-code-btn:hover {
-  opacity: 1;
   color: var(--accent-primary);
   border-color: var(--border-hover);
+  background-color: var(--bg-surface);
+}
+
+.prose-note .copy-code-btn.is-copied {
+  color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  background-color: var(--accent-soft);
+}
+
+@media (hover: none) {
+  .prose-note .copy-code-btn {
+    opacity: 0.78;
+    pointer-events: auto;
+  }
 }
 
 .prose-note table {
@@ -190,4 +210,48 @@
   border: none;
   border-top: 1px solid var(--border-default);
   margin: 2rem 0;
+}
+
+/* 笔记阅读页宽幅切换（沉浸宽幅：收起左右双栏） */
+#note-article {
+  transition: max-width 0.2s ease;
+}
+
+#floating-wide-exit {
+  display: none;
+}
+
+#note-layout-root[data-wide="true"] #note-left-sidebar,
+#note-layout-root[data-wide="true"] #note-right-toc {
+  display: none;
+}
+
+#note-layout-root[data-wide="true"] #mobile-toc {
+  display: block;
+}
+
+#note-layout-root[data-wide="true"] #floating-wide-exit {
+  display: inline-flex;
+}
+
+@media (min-width: 768px) {
+  #note-layout-root[data-wide="true"] #header-wide-toggle {
+    display: inline-flex;
+  }
+}
+
+#note-layout-root[data-wide="true"] #note-article-wrap {
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  #note-layout-root[data-wide="true"] #note-article-wrap {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+}
+
+#note-layout-root[data-wide="true"] #note-article {
+  max-width: 1180px;
 }

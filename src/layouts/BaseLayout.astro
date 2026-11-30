@@ -8,9 +8,10 @@ import SearchModal from '../components/search/SearchModal.astro';
 interface Props {
   title?: string;
   description?: string;
+  fullWidth?: boolean;
 }
 
-const { title, description = SITE.description } = Astro.props;
+const { title, description = SITE.description, fullWidth = false } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.shortTitle}` : SITE.title;
 ---
 
@@ -40,11 +41,11 @@ const fullTitle = title ? `${title} | ${SITE.shortTitle}` : SITE.title;
     </script>
   </head>
   <body class="flex min-h-screen flex-col">
-    <Header />
+    <Header fullWidth={fullWidth} />
     <main class="flex-1">
       <slot />
     </main>
-    <Footer />
+    <Footer fullWidth={fullWidth} />
     <SearchModal />
   </body>
 </html>

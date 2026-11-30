@@ -1,6 +1,6 @@
 ---
 import type { NoteEntry, ProjectEntry } from '../../utils/content';
-import { formatDate, getEffectiveDate } from '../../utils/content';
+import { encodeTagPath, formatDate, formatTagLabel, getEffectiveDate } from '../../utils/content';
 
 interface Props {
   note: NoteEntry;
@@ -56,10 +56,10 @@ const isUpdated = Boolean(
     <div class="flex flex-wrap gap-1.5 pt-0.5">
       {note.data.tags.map((tag) => (
         <a
-          href={`/tags/${encodeURIComponent(tag)}/`}
+          href={`/tags/${encodeTagPath(tag)}/`}
           class="rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--accent-primary)] transition-colors"
         >
-          #{tag}
+          #{formatTagLabel(tag)}
         </a>
       ))}
     </div>

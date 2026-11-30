@@ -1,125 +1,219 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Sidebar from '../components/layout/Sidebar.astro';
-import ProjectCard from '../components/cards/ProjectCard.astro';
 import NoteCard from '../components/cards/NoteCard.astro';
 import { SITE } from '../config/site';
 import {
-  getAllTagsWithCounts,
+  encodeTagPath,
   getProjectMap,
-  getProjectsWithCounts,
   getPublishedNotes,
+  getTagTree,
+  noteMatchesTagPath,
 } from '../utils/content';
 
-const [notes, projects, tags, projectMap] = await Promise.all([
+const [notes, fullTagTree, projectMap] = await Promise.all([
   getPublishedNotes(),
-  getProjectsWithCounts(),
-  getAllTagsWithCounts(),
+  getTagTree(),
   getProjectMap(),
 ]);
 
+const tagTree = fullTagTree.filter((t) => t.count > 0);
 const latestNotes = notes.slice(0, 8);
+const defaultTag = tagTree[0]?.name ?? '';
 ---
 
 <BaseLayout>
-  <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-    <div class="flex flex-col lg:flex-row gap-8 items-start">
-      <Sidebar projects={projects} tags={tags} />
-
-      <div class="flex-1 min-w-0 space-y-10 w-full">
-        <section class="card-surface p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-          <div class="space-y-2">
-            <div class="inline-flex items-center gap-2 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary)]">
-              <span>✨</span>
-              <span>多 AI 协作 · 纯静态知识库</span>
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
-              {SITE.title}
-            </h1>
-            <p class="text-sm sm:text-base text-[var(--text-secondary)] max-w-xl">
-              {SITE.subtitle}。支持按时间流、项目合集与主题标签快速检索。
-            </p>
-          </div>
-
-          <div class="flex flex-wrap sm:flex-col gap-2 shrink-0">
-            <button
-              type="button"
-              data-open-search
-              class="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-on-primary)] cursor-pointer hover:bg-[var(--accent-hover)] transition-colors"
-            >
-              <span>全文搜索</span>
-              <span class="text-xs opacity-80">⌘K</span>
-            </button>
-            <a
-              href="/timeline/"
-              class="inline-flex items-center justify-center rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--bg-subtle)] transition-colors"
-            >
-              查看时间流 ({notes.length})
-            </a>
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-xl font-bold text-[var(--text-primary)]">精选项目集</h2>
-              <p class="text-xs sm:text-sm text-[var(--text-secondary)]">按长期主题聚合的相关笔记与实践沉淀</p>
-            </div>
-            <a href="/projects/" class="text-sm font-medium text-[var(--accent-primary)] hover:underline">
-              全部项目 ({projects.length}) →
-            </a>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {projects.map(({ entry, noteCount }) => (
-              <ProjectCard project={entry} noteCount={noteCount} />
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold text-[var(--text-primary)]">常用标签快捷筛选</h2>
-            <a href="/tags/" class="text-xs font-medium text-[var(--accent-primary)] hover:underline">
-              查看全部标签 →
-            </a>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            {tags.map(({ tag, count }) => (
-              <a
-                href={`/tags/${encodeURIComponent(tag)}/`}
-                class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs sm:text-sm font-medium text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-primary)] transition-colors"
-              >
-                <span>#{tag}</span>
-                <span class="rounded-full bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[11px] text-[var(--text-muted)]">
-                  {count}
-                </span>
-              </a>
-            ))}
-          </div>
-        </section>
-
-        <section class="space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-xl font-bold text-[var(--text-primary)]">最新时间流</h2>
-              <p class="text-xs sm:text-sm text-[var(--text-secondary)]">严格按最近更新时间倒序排列</p>
-            </div>
-            <a href="/timeline/" class="text-sm font-medium text-[var(--accent-primary)] hover:underline">
-              完整时间轴 →
-            </a>
-          </div>
-
-          <div class="space-y-4">
-            {latestNotes.map((note) => (
-              <NoteCard
-                note={note}
-                project={note.data.project ? projectMap.get(note.data.project) : undefined}
-              />
-            ))}
-          </div>
-        </section>
+  <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-10">
+    <section class="card-surface p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary)]">
+          <span>✨</span>
+          <span>{notes.length} 篇笔记 · {tagTree.length} 个一级大类</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+          {SITE.title}
+        </h1>
+        <p class="text-sm sm:text-base text-[var(--text-secondary)] max-w-xl">
+          {SITE.subtitle}。首页按一级大类聚合浏览，或直接沿时间流查看最新沉淀。
+        </p>
       </div>
-    </div>
+
+      <div class="flex flex-wrap sm:flex-col gap-2 shrink-0">
+        <button
+          type="button"
+          data-open-search
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-on-primary)] cursor-pointer hover:bg-[var(--accent-hover)] transition-colors"
+        >
+          <span>全文搜索</span>
+          <span class="text-xs opacity-80">⌘K</span>
+        </button>
+        <a
+          href="/timeline/"
+          class="inline-flex items-center justify-center rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--bg-subtle)] transition-colors"
+        >
+          完整时间流 →
+        </a>
+      </div>
+    </section>
+
+    {tagTree.length > 0 && (
+      <section class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-bold text-[var(--text-primary)]">一级大类浏览</h2>
+            <p class="text-xs sm:text-sm text-[var(--text-secondary)]">首页仅展示一级大类标签，可点击进入对应层级标签继续下钻</p>
+          </div>
+          <div class="flex items-center gap-4 text-sm font-medium">
+            <a
+              id="active-tag-link"
+              href={`/tags/${encodeTagPath(defaultTag)}/`}
+              class="text-[var(--accent-primary)] hover:underline"
+            >
+              进入该大类 →
+            </a>
+            <a href="/tags/" class="text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors">
+              全部层级标签
+            </a>
+          </div>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="一级大类标签切换"
+          class="flex flex-wrap gap-2"
+        >
+          {tagTree.map((primary, idx) => {
+            const isActive = idx === 0;
+            return (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isActive ? 'true' : 'false'}
+                data-tag-tab={primary.name}
+                class:list={[
+                  'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium border transition-colors cursor-pointer',
+                  isActive
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                    : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]',
+                ]}
+              >
+                <span>{primary.icon}</span>
+                <span>#{primary.name}</span>
+                <span class="rounded-full bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[11px] text-[var(--text-muted)]">
+                  {primary.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div>
+          {tagTree.map((primary, idx) => {
+            const primaryNotes = notes.filter((note) => noteMatchesTagPath(note, primary.name));
+            return (
+              <div
+                role="tabpanel"
+                data-tag-panel={primary.name}
+                class:list={['space-y-4', idx !== 0 && 'hidden']}
+              >
+                {primary.children.length > 0 && (
+                  <div class="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs">
+                    <span class="font-medium text-[var(--text-muted)]">细分标签：</span>
+                    {primary.children.map((sub) => (
+                      <a
+                        href={`/tags/${encodeTagPath(sub.fullPath)}/`}
+                        class="inline-flex items-center gap-1 rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--accent-primary)] transition-colors"
+                      >
+                        <span>{sub.name}</span>
+                        <span class="opacity-70">{sub.count}</span>
+                      </a>
+                    ))}
+                  </div>
+                )}
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {primaryNotes.map((note) => (
+                    <NoteCard
+                      note={note}
+                      project={note.data.project ? projectMap.get(note.data.project) : undefined}
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    )}
+
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-[var(--text-primary)]">最新更新的笔记</h2>
+          <p class="text-xs sm:text-sm text-[var(--text-secondary)]">严格按最近更新时间倒序排列</p>
+        </div>
+        <a href="/timeline/" class="text-sm font-medium text-[var(--accent-primary)] hover:underline">
+          查看全部 ({notes.length}) →
+        </a>
+      </div>
+
+      <div class="space-y-4">
+        {latestNotes.map((note) => (
+          <NoteCard
+            note={note}
+            project={note.data.project ? projectMap.get(note.data.project) : undefined}
+          />
+        ))}
+      </div>
+    </section>
   </div>
 </BaseLayout>
+
+<script>
+  function initHomeTagTabs() {
+    const tabs = document.querySelectorAll<HTMLButtonElement>('[data-tag-tab]');
+    const panels = document.querySelectorAll<HTMLElement>('[data-tag-panel]');
+    const activeLink = document.getElementById('active-tag-link') as HTMLAnchorElement | null;
+
+    if (!tabs.length || !panels.length) return;
+
+    const activeClasses = [
+      'border-[var(--accent-primary)]',
+      'bg-[var(--accent-soft)]',
+      'text-[var(--accent-primary)]',
+    ];
+    const inactiveClasses = [
+      'border-[var(--border-default)]',
+      'bg-[var(--bg-surface)]',
+      'text-[var(--text-secondary)]',
+    ];
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const selected = tab.dataset.tagTab;
+        if (!selected) return;
+
+        tabs.forEach((btn) => {
+          const isMatch = btn.dataset.tagTab === selected;
+          btn.setAttribute('aria-selected', String(isMatch));
+          btn.classList.toggle(activeClasses[0], isMatch);
+          btn.classList.toggle(activeClasses[1], isMatch);
+          btn.classList.toggle(activeClasses[2], isMatch);
+          btn.classList.toggle(inactiveClasses[0], !isMatch);
+          btn.classList.toggle(inactiveClasses[1], !isMatch);
+          btn.classList.toggle(inactiveClasses[2], !isMatch);
+        });
+
+        panels.forEach((panel) => {
+          const isMatch = panel.dataset.tagPanel === selected;
+          panel.classList.toggle('hidden', !isMatch);
+        });
+
+        if (activeLink) {
+          activeLink.href = `/tags/${encodeURIComponent(selected)}/`;
+        }
+      });
+    });
+  }
+
+  initHomeTagTabs();
+</script>

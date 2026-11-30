@@ -3,7 +3,7 @@ title: "基于 Astro 与 MDX 构建多 AI 协作的个人博客架构"
 description: "拆解为什么纯文本 Git 仓库 + Astro Content Collections + Pagefind 是最适合 AI 长期维护的博客底座。"
 pubDate: 2026-10-15
 updatedDate: 2026-11-29
-tags: ["AI协作", "架构设计", "Astro"]
+tags: ["AI工程/AI协作", "AI工程/架构设计", "AI工程/Astro"]
 project: "ai-dev-toolkit"
 draft: false
 ---

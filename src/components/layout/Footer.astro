@@ -1,9 +1,25 @@
 ---
 import { SITE } from '../../config/site';
+
+interface Props {
+  fullWidth?: boolean;
+}
+
+const { fullWidth = false } = Astro.props;
 ---
 
-<footer class="mt-16 border-t border-[var(--border-default)] bg-[var(--bg-surface)]">
-  <div class="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-3 px-4 py-6 sm:px-6 text-sm text-[var(--text-secondary)]">
+<footer
+  class:list={[
+    'border-t border-[var(--border-default)] bg-[var(--bg-surface)]',
+    !fullWidth && 'mt-16',
+  ]}
+>
+  <div
+    class:list={[
+      'mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-6 sm:px-6 text-sm text-[var(--text-secondary)]',
+      fullWidth ? 'w-full' : 'max-w-5xl',
+    ]}
+  >
     <p>
       © {new Date().getFullYear()} {SITE.author} · {SITE.shortTitle}（纯静态构建，面向多 AI 协作维护）
     </p>

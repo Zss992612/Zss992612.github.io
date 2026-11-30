@@ -2,6 +2,11 @@
 import { SITE } from '../../config/site';
 import ThemeSwitcher from './ThemeSwitcher.astro';
 
+interface Props {
+  fullWidth?: boolean;
+}
+
+const { fullWidth = false } = Astro.props;
 const pathname = Astro.url.pathname;
 
 function isActive(href: string): boolean {
@@ -14,7 +19,12 @@ function isActive(href: string): boolean {
   class="sticky top-0 z-40 border-b border-[var(--border-default)] backdrop-blur-md"
   style="background-color: var(--bg-header);"
 >
-  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+  <div
+    class:list={[
+      'mx-auto flex h-16 items-center justify-between gap-4 px-4 sm:px-6',
+      fullWidth ? 'w-full' : 'max-w-5xl',
+    ]}
+  >
     <div class="flex items-center gap-6">
       <a href="/" class="flex items-center gap-2.5 group">
         <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-[var(--accent-on-primary)] text-sm font-bold shadow-sm">

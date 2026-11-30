@@ -1,7 +1,13 @@
 ---
 import { render } from 'astro:content';
 import NoteLayout from '../../layouts/NoteLayout.astro';
-import { getProjectMap, getPublishedNotes, type NoteEntry } from '../../utils/content';
+import {
+  getNotesGroupedByPrimaryTag,
+  getProjectMap,
+  getPublishedNotes,
+  getReadingStats,
+  type NoteEntry,
+} from '../../utils/content';
 
 export async function getStaticPaths() {
   const notes = await getPublishedNotes();
@@ -22,17 +28,22 @@ interface Props {
 }
 
 const { note, prevNote, nextNote } = Astro.props;
-const [{ Content, headings }, projectMap] = await Promise.all([
+const [{ Content, headings }, projectMap, allNotes] = await Promise.all([
   render(note),
   getProjectMap(),
+  getPublishedNotes(),
 ]);
 
 const project = note.data.project ? projectMap.get(note.data.project) : undefined;
+const primaryTagGroups = getNotesGroupedByPrimaryTag(allNotes);
+const readingStats = getReadingStats(note.body ?? '');
 ---
 
 <NoteLayout
   note={note}
   project={project}
+  primaryTagGroups={primaryTagGroups}
+  readingStats={readingStats}
   headings={headings}
   prevNote={prevNote}
   nextNote={nextNote}
