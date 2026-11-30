@@ -35,6 +35,7 @@ const hasUpdated = Boolean(
   note.data.updatedDate &&
     formatDate(note.data.updatedDate) !== formatDate(note.data.pubDate),
 );
+const activePrimaryCategory = note.data.categories[0];
 ---
 
 <BaseLayout title={note.data.title} description={note.data.description} fullWidth={true}>
@@ -66,9 +67,9 @@ const hasUpdated = Boolean(
         aria-label="按一级标签导航"
         class="hidden lg:block w-[17rem] shrink-0 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto border-r border-[var(--border-default)] px-4 py-6"
       >
-        <div class="space-y-4">
+        <div class="space-y-1.5">
           {primaryTagGroups.map((group) => (
-            <details open class="group">
+            <details open={group.name === activePrimaryCategory} class="group">
               <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2 py-1.5 text-sm font-bold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors [&::-webkit-details-marker]:hidden">
                 <span class="flex items-center gap-2 min-w-0">
                   <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)] shrink-0"></span>
@@ -87,7 +88,7 @@ const hasUpdated = Boolean(
                 </span>
               </summary>
 
-              <ul class="mt-1 space-y-0.5 pl-1">
+              <ul class="mt-1 pb-2 space-y-0.5 pl-1">
                 {group.notes.map((item) => {
                   const isCurrent = item.id === note.id;
                   return (
