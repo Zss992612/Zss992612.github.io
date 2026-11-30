@@ -394,7 +394,7 @@ const activePrimaryCategory = note.data.categories[0];
 <script>
   function enhanceArticle() {
     // 代码块悬浮复制按钮
-    const preBlocks = document.querySelectorAll<HTMLPreElement>('.prose-note pre');
+    const preBlocks = document.querySelectorAll<HTMLPreElement>('.prose-note pre:not([data-mermaid-source])');
     preBlocks.forEach((pre) => {
       if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
       const wrapper = document.createElement('div');

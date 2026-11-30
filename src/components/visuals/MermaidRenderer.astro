@@ -1,0 +1,178 @@
+---
+// 仅在当前页面存在 [data-mermaid-block] 时才动态导入 mermaid，
+// 从 src/styles/themes.css 的 CSS 变量读取当前主题色并监听 data-theme 变化自动重绘。
+---
+
+<script>
+  async function initMermaid() {
+    const blocks = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-mermaid-block]'),
+    );
+    if (blocks.length === 0) return;
+
+    const { default: mermaid } = await import('mermaid');
+
+    let renderSeq = 0;
+    let activeGeneration = 0;
+
+    function readThemeConfig() {
+      const rootStyles = getComputedStyle(document.documentElement);
+      const cssVar = (name: string) => rootStyles.getPropertyValue(name).trim();
+
+      const bgPage = cssVar('--bg-page');
+      const bgSurface = cssVar('--bg-surface');
+      const bgSubtle = cssVar('--bg-subtle');
+      const textPrimary = cssVar('--text-primary');
+      const textSecondary = cssVar('--text-secondary');
+      const borderDefault = cssVar('--border-default');
+      const borderHover = cssVar('--border-hover') || borderDefault;
+      const accentPrimary = cssVar('--accent-primary');
+      const accentSoft = cssVar('--accent-soft');
+      const fontFamily =
+        getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif';
+      const isDark = document.documentElement.dataset.theme === 'dark';
+
+      return {
+        theme: 'base' as const,
+        darkMode: isDark,
+        themeVariables: {
+          darkMode: isDark,
+          background: bgSurface,
+          fontFamily,
+          fontSize: '14px',
+
+          primaryColor: accentSoft,
+          primaryTextColor: textPrimary,
+          primaryBorderColor: accentPrimary,
+
+          secondaryColor: bgSubtle,
+          secondaryTextColor: textPrimary,
+          secondaryBorderColor: borderHover,
+
+          tertiaryColor: bgPage,
+          tertiaryTextColor: textPrimary,
+          tertiaryBorderColor: borderDefault,
+
+          lineColor: textSecondary,
+          textColor: textPrimary,
+          mainBkg: accentSoft,
+          nodeBkg: accentSoft,
+          nodeBorder: accentPrimary,
+          nodeTextColor: textPrimary,
+          clusterBkg: bgSubtle,
+          clusterBorder: borderHover,
+          defaultLinkColor: textSecondary,
+          titleColor: textPrimary,
+          edgeLabelBackground: bgSurface,
+
+          actorBkg: accentSoft,
+          actorBorder: accentPrimary,
+          actorTextColor: textPrimary,
+          actorLineColor: borderHover,
+          signalColor: textPrimary,
+          signalTextColor: textPrimary,
+          labelBoxBkgColor: bgSubtle,
+          labelBoxBorderColor: borderDefault,
+          labelTextColor: textPrimary,
+          loopTextColor: textPrimary,
+          noteBkgColor: bgSubtle,
+          noteBorderColor: borderHover,
+          noteTextColor: textPrimary,
+          activationBkgColor: accentSoft,
+          activationBorderColor: accentPrimary,
+
+          labelColor: textPrimary,
+          altBackground: bgSubtle,
+          classText: textPrimary,
+          fillType0: accentSoft,
+          fillType1: bgSubtle,
+          fillType2: bgPage,
+        },
+      };
+    }
+
+    async function renderAllDiagrams() {
+      const generation = ++activeGeneration;
+      const themeConfig = readThemeConfig();
+
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict',
+        ...themeConfig,
+        flowchart: {
+          useMaxWidth: false,
+          htmlLabels: true,
+          curve: 'basis',
+        },
+        sequence: {
+          useMaxWidth: false,
+        },
+        state: {
+          useMaxWidth: false,
+        },
+        class: {
+          useMaxWidth: false,
+        },
+      });
+
+      for (const block of blocks) {
+        if (generation !== activeGeneration) return;
+
+        const viewport = block.querySelector<HTMLElement>('[data-mermaid-viewport]');
+        const sourceEl = block.querySelector<HTMLPreElement>('[data-mermaid-source]');
+        if (!viewport || !sourceEl) continue;
+
+        const source = sourceEl.textContent?.trim() ?? '';
+        if (!source) continue;
+
+        const renderId = `mermaid-svg-${++renderSeq}`;
+        try {
+          const { svg, bindFunctions } = await mermaid.render(renderId, source);
+          if (generation !== activeGeneration) return;
+
+          viewport.innerHTML = svg;
+          bindFunctions?.(viewport);
+          sourceEl.hidden = true;
+          block.dataset.mermaidState = 'ready';
+        } catch (error) {
+          document.getElementById(renderId)?.remove();
+          document.getElementById(`d${renderId}`)?.remove();
+
+          if (generation !== activeGeneration) return;
+
+          block.dataset.mermaidState = 'error';
+          viewport.innerHTML = '';
+
+          const errBanner = document.createElement('div');
+          errBanner.className = 'mermaid-error';
+          const reason =
+            error instanceof Error && error.message
+              ? error.message.split('\n')[0]
+              : '语法解析失败';
+          errBanner.textContent = `Mermaid 图表渲染失败，已保留原始代码（${reason}）`;
+
+          viewport.appendChild(errBanner);
+          sourceEl.hidden = false;
+        }
+      }
+    }
+
+    await renderAllDiagrams();
+
+    const observer = new MutationObserver((mutations) => {
+      const themeChanged = mutations.some(
+        (m) => m.type === 'attributes' && m.attributeName === 'data-theme',
+      );
+      if (themeChanged) {
+        void renderAllDiagrams();
+      }
+    });
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+  }
+
+  void initMermaid();
+</script>

@@ -16,8 +16,11 @@
 - 首页「大模型知识版图」展示全部 9 个一级大类及各领域内高频次级标签；`/tags/` 为静态交互式多维筛选台（支持先选一级大类再叠加次级标签，或直接跨大类多选次级标签 + `AND/OR` 模式切换，并同步 URL 参数 `?category=...&tags=...&mode=...`）。
 - 跨大类复用同名次级标签（如同时归属于 `模型架构` 和 `AI Infra` 的 `Attention`）时保持拼写一致，即可在 `/tags/` 中直接跨领域筛选聚合。若确实需要调整一级大类，**必须先更新 `src/config/site.ts` 的 `PRIMARY_TAGS`**。
 
-## 3. 数学公式与大模型笔记约定
+## 3. 数学公式与 Mermaid 图表约定
 - **数学公式（KaTeX）**：已配置 `remark-math` + `rehype-katex`，行内公式使用 `$...$`，独立块级公式使用 `$$...$$`（前后留空行）。注意在正文中写货币金额或 Shell 变量时避免与 `$` 数学语法冲突（可用反引号包裹代码变量如 `` `$HOME` ``）。
+- **Mermaid 图表（飞书同构一稿两用）**：支持直接在 `.md` / `.mdx` 中使用标准 ```` ```mermaid ```` 代码块，兼容 `flowchart`（`TD`/`LR`）、`sequenceDiagram`、`stateDiagram-v2`、`classDiagram` 等常用图型。
+  - 前端仅在包含图表的页面按需懒加载 `mermaid`，自动读取 `src/styles/themes.css` 的 CSS 变量同步 4 套主题，并自动添加 `data-pagefind-ignore` 避免污染搜索索引。
+  - **节点文本规范**：节点文字包含括号、冒号、斜杠或空格时，请统一用双引号包裹（如 `A["查询矩阵 Q (n × d_k)"]`），以同时兼容 Mermaid 与飞书文档渲染。
 - **推荐笔记模板**：
   - **论文精读**：核心结论与动机 $\rightarrow$ 方法与公式拆解 $\rightarrow$ 实验结果与消融 $\rightarrow$ 个人思考与局限；
   - **原理拆解**：问题背景 $\rightarrow$ 数学定义 / 架构演进 $\rightarrow$ 工程实现细节与复杂度分析；
@@ -27,7 +30,7 @@
 - `inbox/`：草稿收件箱，构建时忽略。仅在用户明确要求“整理草稿”时读取，不要将其直接暴露到生产路由。
 - `src/content/notes/`：正式笔记目录，文件名使用小写英文/拼音短横线命名（kebab-case，如 `attention-and-kv-cache-math.md`）。
 - `src/content/projects/`：项目定义目录，文件名即 `project` slug，修改项目 slug 时必须同步检查并更新所有引用它的笔记 Frontmatter。
-- `src/components/visuals/`：二期可视化组件预留目录（Mermaid / Excalidraw / MDX 图表），按需渐进引入。
+- `src/components/visuals/`：可视化插件与组件目录（已内置 `remark-mermaid.mjs` 与 `MermaidRenderer.astro`）。
 
 ## 5. 内容整理工作流（`inbox/` -> 正式发布）
 当用户要求将 `inbox/` 中的原始笔记整理并发布时，按以下步骤执行：

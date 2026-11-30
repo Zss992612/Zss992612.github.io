@@ -5,6 +5,7 @@ import { SITE } from '../config/site';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import SearchModal from '../components/search/SearchModal.astro';
+import MermaidRenderer from '../components/visuals/MermaidRenderer.astro';
 
 interface Props {
   title?: string;
@@ -49,5 +50,6 @@ const fullTitle = title ? `${title} | ${SITE.shortTitle}` : SITE.title;
     </main>
     <Footer fullWidth={fullWidth} />
     <SearchModal />
+    <MermaidRenderer />
   </body>
 </html>

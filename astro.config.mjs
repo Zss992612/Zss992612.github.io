@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { unified } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import remarkMermaid from './src/components/visuals/remark-mermaid.mjs';
 
 export default defineConfig({
   // GitHub Pages 正式站点域名
@@ -15,7 +16,7 @@ export default defineConfig({
   },
   markdown: {
     processor: unified({
-      remarkPlugins: [remarkMath],
+      remarkPlugins: [remarkMath, remarkMermaid],
       rehypePlugins: [rehypeKatex],
     }),
     shikiConfig: {
