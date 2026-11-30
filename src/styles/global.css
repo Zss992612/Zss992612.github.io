@@ -4,6 +4,7 @@
 @layer base {
   html {
     font-family: "PingFang SC", "HarmonyOS Sans SC", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: clamp(16px, calc(13.2px + 0.22vw), 19.5px);
     background-color: var(--bg-page);
     color: var(--text-primary);
     scroll-behavior: smooth;
@@ -266,5 +267,5 @@
 }
 
 #note-layout-root[data-wide="true"] #note-article {
-  max-width: 1180px;
+  max-width: 72rem;
 }

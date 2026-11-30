@@ -46,7 +46,7 @@ const hasUpdated = Boolean(
 
   <div
     id="note-layout-root"
-    class="w-full flex items-start min-h-[calc(100vh-4rem)]"
+    class="mx-auto w-full max-w-[96rem] flex items-start min-h-[calc(100vh-4rem)]"
   >
     <script is:inline>
       (function () {
@@ -64,7 +64,7 @@ const hasUpdated = Boolean(
         id="note-left-sidebar"
         data-pagefind-ignore
         aria-label="按一级标签导航"
-        class="hidden lg:block w-[272px] shrink-0 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto border-r border-[var(--border-default)] px-4 py-6"
+        class="hidden lg:block w-[17rem] shrink-0 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto border-r border-[var(--border-default)] px-4 py-6"
       >
         <div class="space-y-4">
           {primaryTagGroups.map((group) => (
@@ -118,7 +118,7 @@ const hasUpdated = Boolean(
       <article
         id="note-article"
         data-pagefind-body
-        class="mx-auto w-full max-w-[760px] xl:max-w-[960px]"
+        class="mx-auto w-full max-w-[48rem] xl:max-w-[54rem]"
       >
         <header class="border-b border-[var(--border-default)] pb-6 mb-9">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -284,7 +284,7 @@ const hasUpdated = Boolean(
     <aside
       id="note-right-toc"
       data-pagefind-ignore
-      class="hidden xl:block w-[272px] shrink-0 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto pl-0 pr-5 py-8"
+      class="hidden xl:block w-[17rem] shrink-0 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto pl-0 pr-5 py-8"
     >
       <div class="space-y-6">
         {hasToc && (
@@ -317,7 +317,7 @@ const hasUpdated = Boolean(
                   data-toc-link={h.slug}
                   class:list={[
                     'block -ml-px border-l-2 border-transparent pr-2 leading-snug transition-colors text-[var(--text-secondary)] hover:text-[var(--accent-primary)]',
-                    h.depth === 3 ? 'pl-5 py-1 text-[13px]' : 'pl-3 py-1.5 text-sm font-medium',
+                    h.depth === 3 ? 'pl-5 py-1 text-[0.8125rem]' : 'pl-3 py-1.5 text-sm font-medium',
                   ]}
                 >
                   {h.text}
