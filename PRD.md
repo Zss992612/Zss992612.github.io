@@ -29,16 +29,15 @@
 2. **项目聚合视图（Projects）**：
    - 项目列表页（`/projects`）：以卡片网格列出所有项目，每张卡片显示项目图标、名称、一句话简介、当前状态（进行中 / 已完成 / 长期维护 / 已归档）及关联笔记数量。
    - 项目详情页（`/projects/[slug]`）：顶部展示该项目的完整介绍（来源于项目自身的 Markdown 正文），下方自动聚合列出所有 `project` 字段指向该项目的关联笔记（按更新时间倒序排列）。
-3. **标签筛选视图（Tags）**：
-   - 标签页（`/tags` 与 `/tags/[tag]`）：展示所有主题标签及对应笔记计数；点击任意标签后，展示包含该标签的全部笔记卡片。
-   - 在首页与列表页提供高频标签快捷筛选栏，支持快速过滤。
+3. **多维标签筛选视图（Tags Workbench）**：
+   - 标签筛选台（`/tags/`）：提供纯静态、零后端的多维交互筛选工作台。支持第一行单选 9 大一级领域（`categories`）并在第二行动态收敛展示该领域下的次级标签（`tags`）与实时计数；也支持跳过大类直接跨领域多选任意次级标签，并切换 `同时满足 (AND)` / `任一满足 (OR)` 匹配模式，条件实时同步至 URL 查询参数（`/tags/?category=...&tags=...&mode=and`）。
 
 ### 3.2 页面清单与基础能力
 
-- **首页（`/`）**：导航区 + 精选「项目集」卡片区 + 最新「时间流」更新列表 + 常用标签入口
+- **首页（`/`）**：导航区 + 大模型 9 大一级领域 Bento 知识版图卡片墙 + 最新「时间流」更新列表
 - **时间流页（`/timeline`）**：完整历史更新记录，按年份分组展示
 - **项目集与详情页（`/projects`、`/projects/[slug]`）**：项目卡片墙；点进具体项目展示项目概览 + 该项目下全部关联笔记
-- **标签筛选页（`/tags`、`/tags/[tag]`）**：标签聚合列表与按标签过滤结果
+- **标签筛选台（`/tags/`）**：一级大类 + 多选次级标签交互筛选台，支持 `AND / OR` 模式与 URL 参数分享
 - **笔记阅读页（`/notes/[slug]`）**：居中舒适阅读排版、自动生成右侧目录（TOC）、代码高亮与一键复制、面包屑（可直达所属项目）、文末上下篇与关联项目提示
 - **全局搜索（快捷键 `Cmd/Ctrl + K`）**：基于 Pagefind 的静态全文搜索弹窗，支持标题与正文检索
 - **草稿收件箱（`inbox/`，不生成页面）**：本地存放未整理碎片与原始草稿，供 AI 读取加工；构建阶段自动忽略，绝不公开上线
@@ -84,11 +83,12 @@
 ---
 title: "笔记标题"
 description: "一句话摘要，展示在卡片与时间流中"
-pubDate: 2026-11-29           # 首次发布日期（必填）
-updatedDate: 2026-11-30       # 最近更新日期（时间流排序依据，可选，缺省回退 pubDate）
-tags: ["AI协作", "架构设计"]   # 主题标签数组（至少 1 个）
-project: "ai-dev-toolkit"     # 关联的项目 slug（可选，匹配 projects 集合中的文件名）
-draft: false                  # 为 true 时仅本地预览可见，生产构建自动过滤
+pubDate: 2026-11-29                   # 首次发布日期（必填）
+updatedDate: 2026-11-30               # 最近更新日期（时间流排序依据，可选，缺省回退 pubDate）
+categories: ["模型架构", "AI Infra"]   # 一级领域大类数组（必填 ≥1，Zod 枚举校验自 PRIMARY_TAGS）
+tags: ["Attention", "KV-Cache"]       # 自由次级标签数组（可选，默认 []，不含斜杠前缀）
+project: "ai-dev-toolkit"             # 关联的项目 slug（可选，匹配 projects 集合中的文件名）
+draft: false                          # 为 true 时仅本地预览可见，生产构建自动过滤
 ---
 ```
 
@@ -121,8 +121,8 @@ repoUrl: "[https://github.com/](https://github.com/)..." # 可选：关联代码
 └── src/
     ├── config/
     │   └── site.ts             # 站点标题、副标题、默认主题、导航与社交链接配置
+    ├── content.config.ts         # Astro Content Collections Zod Schema 定义
     ├── content/
-    │   ├── config.ts           # Astro Content Collections Zod Schema 定义
     │   ├── notes/              # 正式发布的 Markdown / MDX 笔记
     │   └── projects/           # 项目定义文件（文件名即 project slug）
     ├── components/
@@ -137,7 +137,7 @@ repoUrl: "[https://github.com/](https://github.com/)..." # 可选：关联代码
     │   ├── index.astro         # 首页
     │   ├── timeline.astro      # 时间流页
     │   ├── projects/           # index.astro & [slug].astro
-    │   ├── tags/               # index.astro & [tag].astro
+    │   ├── tags/               # index.astro（多维交互筛选台）
     │   ├── notes/[slug].astro  # 笔记详情页
     │   └── rss.xml.ts          # RSS 生成接口
     └── styles/
@@ -145,11 +145,12 @@ repoUrl: "[https://github.com/](https://github.com/)..." # 可选：关联代码
         └── themes.css          # 多套亮色/蓝色主题 CSS 变量定义
 ```
 
-## 6. 分阶段演进路线
+## 6. 分阶段演进路线（Roadmap）
 
-- **Phase 1（当前 MVP）**：完成 Astro 工程初始化、亮色卡片 UI 与主题配色切换、时间流（按更新时间排序）/ 项目聚合 / 标签筛选三大视图、阅读页 TOC、Pagefind 搜索、`inbox/` 忽略机制、预置 GitHub Pages 部署配置及示例内容。
-- **Phase 2（可视化增强）**：基于已预留的 MDX 与 `src/components/visuals/` 目录，按需引入 Mermaid 流程图渲染、AI 内联 SVG 信息图容器、Excalidraw 白板图以及可交互数据图表组件。
-- **Phase 3（生态深化）**：按需扩展 Obsidian 双向链接语法兼容、Giscus 评论区与访问统计。
+- **M1 · 领域定型与阅读底座（已完成）**：完成「徐徐图汁」品牌定型、9 大模型垂直一级大类（`基础知识`、`模型架构`、`预训练`、`后训练与RL`、`AI Infra`、`Agent`、`模型评测`、`工程工具`、`随笔与面经`）、`categories` + `tags` 双字段标签体系与 `/tags/` 静态多维筛选台、首页 3×3 Bento 知识版图卡片墙、满屏三栏知识库阅读页（左大纲树 + 中正文 + 右目录/宽幅模式）及 **KaTeX LaTeX 数学公式**渲染。
+- **M2 · GitHub Pages 正式上线（路线 C）**：创建 `<username>.github.io` 仓库、替换 `astro.config.mjs` 的 `site` 正式域名并推送，跑通 `.github/workflows/deploy.yml` 自动构建上线、RSS 与 Pagefind 中文检索。
+- **M3 · 大模型可视化增强（按需 — 路线 B）**：基于已预留的 MDX 与 `src/components/visuals/` 目录，按需引入 Mermaid 流程图/架构图（自适应 4 套主题）、Callout 提示卡片、Excalidraw 白板嵌入以及 MDX 交互式显存/算力估算组件。
+- **M4 · 生态与阅读细节增强（按需 — 路线 D）**：按需扩展图片点击灯箱放大、阅读页左侧栏切换「按一级标签 / 按项目专题」、Obsidian 双链兼容、Giscus 评论区与轻量访问统计。
 
 ## 7. MVP 验收清单（AI 交付自检标准）
 

@@ -3,7 +3,8 @@ title: "AGENTS.md 编写实践：让不同模型遵守同一套工程规范"
 description: "总结如何在仓库根目录编写简洁清晰的 AGENTS.md，避免多模型协作时出现格式漂移与破坏性改动。"
 pubDate: 2026-11-02
 updatedDate: 2026-11-24
-tags: ["AI工程/AI协作", "AI工程/工程规范"]
+categories: ["工程工具", "Agent"]
+tags: ["AI协作", "工程规范"]
 project: "ai-dev-toolkit"
 draft: false
 ---

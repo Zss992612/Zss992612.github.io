@@ -2,7 +2,8 @@
 title: "本地草稿测试：不应出现在生产构建中"
 description: "用于验证 draft: true 的笔记在开发模式可见，但在 npm run build 生产构建与搜索索引中会被自动过滤。"
 pubDate: 2026-11-28
-tags: ["随笔/草稿测试"]
+categories: ["随笔与面经"]
+tags: ["草稿测试"]
 draft: true
 ---
 

@@ -14,35 +14,12 @@ export interface TagWithCount {
   count: number;
 }
 
-export interface ParsedTag {
-  full: string;
-  segments: string[];
-  primary: string;
-  sub: string | null;
-  leaf: string;
-}
-
-export interface SubtagNode {
-  fullPath: string;
-  name: string;
-  leaf: string;
-  count: number;
-}
-
-export interface PrimaryTagNode {
+export interface CategoryNode {
   name: string;
   icon: string;
   description: string;
   count: number;
-  children: SubtagNode[];
-}
-
-export interface CrossCategoryLeafTag {
-  leaf: string;
-  primaryTags: string[];
-  paths: string[];
-  notes: NoteEntry[];
-  count: number;
+  topTags: TagWithCount[];
 }
 
 export interface TimelineYearGroup {
@@ -61,33 +38,24 @@ export function formatDate(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-export function parseTag(tag: string): ParsedTag {
-  const segments = tag.split('/').map((s) => s.trim()).filter(Boolean);
-  const primary = segments[0] ?? tag;
-  const sub = segments.length > 1 ? segments.slice(1).join('/') : null;
-  const leaf = segments[segments.length - 1] ?? tag;
-  return {
-    full: segments.join('/'),
-    segments,
-    primary,
-    sub,
-    leaf,
-  };
-}
-
-export function encodeTagPath(tagPath: string): string {
-  return tagPath
-    .split('/')
-    .map((segment) => encodeURIComponent(segment))
-    .join('/');
-}
-
-export function formatTagLabel(tagPath: string): string {
-  return tagPath.split('/').join(' / ');
-}
-
-export function noteMatchesTagPath(note: NoteEntry, tagPath: string): boolean {
-  return note.data.tags.some((t) => t === tagPath || t.startsWith(`${tagPath}/`));
+export function buildFilterUrl(opts: {
+  category?: string;
+  tags?: string[];
+  mode?: 'and' | 'or';
+}): string {
+  const params = new URLSearchParams();
+  if (opts.category?.trim()) {
+    params.set('category', opts.category.trim());
+  }
+  const cleanTags = (opts.tags ?? []).map((t) => t.trim()).filter(Boolean);
+  if (cleanTags.length > 0) {
+    params.set('tags', Array.from(new Set(cleanTags)).join(','));
+  }
+  if (opts.mode && opts.mode !== 'and') {
+    params.set('mode', opts.mode);
+  }
+  const query = params.toString();
+  return query ? `/tags/?${query}` : '/tags/';
 }
 
 export async function getPublishedNotes(): Promise<NoteEntry[]> {
@@ -154,145 +122,48 @@ export async function getAllTagsWithCounts(): Promise<TagWithCount[]> {
     });
 }
 
-export async function getTagTree(): Promise<PrimaryTagNode[]> {
+export async function getCategoryTree(): Promise<CategoryNode[]> {
   const notes = await getPublishedNotes();
 
-  const primaryNoteSets = new Map<string, Set<string>>();
-  const subNoteSets = new Map<string, Map<string, Set<string>>>();
+  const categoryNoteSets = new Map<string, Set<string>>();
+  const categoryTagNoteSets = new Map<string, Map<string, Set<string>>>();
 
-  for (const p of PRIMARY_TAGS) {
-    primaryNoteSets.set(p.name, new Set());
-    subNoteSets.set(p.name, new Map());
+  for (const primary of PRIMARY_TAGS) {
+    categoryNoteSets.set(primary.name, new Set());
+    categoryTagNoteSets.set(primary.name, new Map());
   }
 
   for (const note of notes) {
-    for (const rawTag of note.data.tags) {
-      const parsed = parseTag(rawTag);
-      const pSet = primaryNoteSets.get(parsed.primary);
-      if (pSet) {
-        pSet.add(note.id);
-      }
-
-      if (parsed.sub) {
-        const childrenMap = subNoteSets.get(parsed.primary);
-        if (childrenMap) {
-          const existing = childrenMap.get(parsed.full) ?? new Set<string>();
-          existing.add(note.id);
-          childrenMap.set(parsed.full, existing);
-        }
+    const uniqueTags = Array.from(new Set(note.data.tags));
+    for (const category of note.data.categories) {
+      categoryNoteSets.get(category)?.add(note.id);
+      const tagMap = categoryTagNoteSets.get(category);
+      if (!tagMap) continue;
+      for (const tag of uniqueTags) {
+        const noteIds = tagMap.get(tag) ?? new Set<string>();
+        noteIds.add(note.id);
+        tagMap.set(tag, noteIds);
       }
     }
   }
 
-  return PRIMARY_TAGS.map((p) => {
-    const childrenMap = subNoteSets.get(p.name) ?? new Map<string, Set<string>>();
-    const children: SubtagNode[] = Array.from(childrenMap.entries())
-      .map(([fullPath, noteIds]) => {
-        const parsed = parseTag(fullPath);
-        return {
-          fullPath,
-          name: parsed.sub ? parsed.sub.split('/').join(' / ') : parsed.leaf,
-          leaf: parsed.leaf,
-          count: noteIds.size,
-        };
-      })
+  return PRIMARY_TAGS.map((primary) => {
+    const tagMap = categoryTagNoteSets.get(primary.name) ?? new Map<string, Set<string>>();
+    const topTags: TagWithCount[] = Array.from(tagMap.entries())
+      .map(([tag, noteIds]) => ({ tag, count: noteIds.size }))
       .sort((a, b) => {
         if (b.count !== a.count) return b.count - a.count;
-        return a.name.localeCompare(b.name, 'zh-CN');
+        return a.tag.localeCompare(b.tag, 'zh-CN');
       });
 
     return {
-      name: p.name,
-      icon: p.icon,
-      description: p.description,
-      count: primaryNoteSets.get(p.name)?.size ?? 0,
-      children,
+      name: primary.name,
+      icon: primary.icon,
+      description: primary.description,
+      count: categoryNoteSets.get(primary.name)?.size ?? 0,
+      topTags,
     };
   });
-}
-
-export async function getAllTagPaths(): Promise<string[]> {
-  const notes = await getPublishedNotes();
-  const pathSet = new Set<string>();
-
-  for (const p of PRIMARY_TAGS) {
-    pathSet.add(p.name);
-  }
-
-  for (const note of notes) {
-    for (const rawTag of note.data.tags) {
-      const { segments } = parseTag(rawTag);
-      for (let i = 0; i < segments.length; i += 1) {
-        pathSet.add(segments.slice(0, i + 1).join('/'));
-      }
-    }
-  }
-
-  return Array.from(pathSet);
-}
-
-export async function getCrossCategoryLeafTags(): Promise<CrossCategoryLeafTag[]> {
-  const notes = await getPublishedNotes();
-
-  const leafGroups = new Map<
-    string,
-    {
-      primaries: Set<string>;
-      paths: Set<string>;
-      notesById: Map<string, NoteEntry>;
-    }
-  >();
-
-  for (const note of notes) {
-    for (const rawTag of note.data.tags) {
-      const parsed = parseTag(rawTag);
-      if (parsed.segments.length < 2) continue;
-
-      let group = leafGroups.get(parsed.leaf);
-      if (!group) {
-        group = {
-          primaries: new Set<string>(),
-          paths: new Set<string>(),
-          notesById: new Map<string, NoteEntry>(),
-        };
-        leafGroups.set(parsed.leaf, group);
-      }
-
-      group.primaries.add(parsed.primary);
-      group.paths.add(parsed.full);
-      group.notesById.set(note.id, note);
-    }
-  }
-
-  const primaryOrder = new Map(PRIMARY_TAGS.map((p, idx) => [p.name, idx]));
-
-  return Array.from(leafGroups.entries())
-    .filter(([, group]) => group.primaries.size >= 2)
-    .map(([leaf, group]) => {
-      const sortedNotes = Array.from(group.notesById.values()).sort(
-        (a, b) => getEffectiveDate(b).valueOf() - getEffectiveDate(a).valueOf(),
-      );
-      const primaryTags = Array.from(group.primaries).sort(
-        (a, b) => (primaryOrder.get(a) ?? 99) - (primaryOrder.get(b) ?? 99),
-      );
-      const paths = Array.from(group.paths).sort((a, b) => {
-        const pa = parseTag(a).primary;
-        const pb = parseTag(b).primary;
-        return (primaryOrder.get(pa) ?? 99) - (primaryOrder.get(pb) ?? 99);
-      });
-
-      return {
-        leaf,
-        primaryTags,
-        paths,
-        notes: sortedNotes,
-        count: sortedNotes.length,
-      };
-    })
-    .sort((a, b) => {
-      if (b.count !== a.count) return b.count - a.count;
-      return a.leaf.localeCompare(b.leaf, 'zh-CN');
-    });
 }
 
 export function groupNotesByYear(notes: NoteEntry[]): TimelineYearGroup[] {
@@ -339,16 +210,19 @@ export function getRelatedNotes(
   limit = 4,
 ): NoteEntry[] {
   const exactTags = new Set(note.data.tags);
-  const primaryTags = new Set(note.data.tags.map((t) => parseTag(t).primary));
+  const ownCategories = new Set(note.data.categories);
 
   return allNotes
     .filter((candidate) => candidate.id !== note.id)
     .map((candidate) => {
       let score = 0;
-      for (const rawTag of candidate.data.tags) {
-        if (exactTags.has(rawTag)) {
+      for (const tag of new Set(candidate.data.tags)) {
+        if (exactTags.has(tag)) {
           score += 3;
-        } else if (primaryTags.has(parseTag(rawTag).primary)) {
+        }
+      }
+      for (const category of new Set(candidate.data.categories)) {
+        if (ownCategories.has(category)) {
           score += 1;
         }
       }
@@ -372,7 +246,7 @@ export interface PrimaryTagNoteGroup {
 
 export function getNotesGroupedByPrimaryTag(notes: NoteEntry[]): PrimaryTagNoteGroup[] {
   return PRIMARY_TAGS.map((primary) => {
-    const groupNotes = notes.filter((note) => noteMatchesTagPath(note, primary.name));
+    const groupNotes = notes.filter((note) => note.data.categories.includes(primary.name));
     return {
       name: primary.name,
       icon: primary.icon,

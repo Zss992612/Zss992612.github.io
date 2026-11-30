@@ -1,6 +1,6 @@
 ---
 import type { NoteEntry, ProjectEntry } from '../../utils/content';
-import { encodeTagPath, formatDate, formatTagLabel, getEffectiveDate } from '../../utils/content';
+import { buildFilterUrl, formatDate, getEffectiveDate } from '../../utils/content';
 
 interface Props {
   note: NoteEntry;
@@ -15,7 +15,7 @@ const isUpdated = Boolean(
 );
 ---
 
-<article class="card-surface card-interactive p-5 flex flex-col gap-3">
+<article class="relative group card-surface card-interactive p-5 flex flex-col gap-3">
   <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
     <div class="flex items-center gap-2">
       <time datetime={effectiveDate.toISOString()} class="font-medium text-[var(--text-secondary)]">
@@ -31,7 +31,7 @@ const isUpdated = Boolean(
     {project && (
       <a
         href={`/projects/${project.id}/`}
-        class="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-medium text-[var(--accent-primary)] hover:opacity-90 transition-opacity"
+        class="relative z-10 inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-medium text-[var(--accent-primary)] hover:opacity-90 transition-opacity"
       >
         <span>{project.data.icon}</span>
         <span>{project.data.title}</span>
@@ -41,7 +41,10 @@ const isUpdated = Boolean(
 
   <div>
     <h3 class="text-lg font-bold leading-snug text-[var(--text-primary)]">
-      <a href={`/notes/${note.id}/`} class="hover:text-[var(--accent-primary)] transition-colors">
+      <a
+        href={`/notes/${note.id}/`}
+        class="group-hover:text-[var(--accent-primary)] transition-colors after:absolute after:inset-0 after:content-[''] after:z-0"
+      >
         {note.data.title}
       </a>
     </h3>
@@ -52,21 +55,26 @@ const isUpdated = Boolean(
 
   <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
     <div class="flex flex-wrap gap-1.5">
+      {note.data.categories.map((category) => (
+        <a
+          href={buildFilterUrl({ category })}
+          class="relative z-10 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent-primary)] hover:opacity-90 transition-opacity"
+        >
+          {category}
+        </a>
+      ))}
       {note.data.tags.map((tag) => (
         <a
-          href={`/tags/${encodeTagPath(tag)}/`}
-          class="rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--accent-primary)] transition-colors"
+          href={buildFilterUrl({ tags: [tag] })}
+          class="relative z-10 rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--accent-primary)] transition-colors"
         >
-          #{formatTagLabel(tag)}
+          #{tag}
         </a>
       ))}
     </div>
 
-    <a
-      href={`/notes/${note.id}/`}
-      class="text-xs font-medium text-[var(--accent-primary)] hover:underline shrink-0"
-    >
+    <span class="text-xs font-medium text-[var(--accent-primary)] group-hover:underline shrink-0">
       阅读全文 →
-    </a>
+    </span>
   </div>
 </article>

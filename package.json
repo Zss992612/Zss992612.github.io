@@ -9,10 +9,14 @@
     "preview": "astro preview"
   },
   "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
     "@astrojs/mdx": "latest",
     "@astrojs/rss": "latest",
     "@tailwindcss/vite": "latest",
     "astro": "latest",
+    "katex": "^0.19.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
     "tailwindcss": "latest"
   },
   "devDependencies": {

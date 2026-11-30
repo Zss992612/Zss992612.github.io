@@ -2,15 +2,22 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import tailwindcss from '@tailwindcss/vite';
+import { unified } from '@astrojs/markdown-remark';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 
 export default defineConfig({
-  // 占位域名：后续部署到 GitHub Pages 前请替换为你的实际站点域名（例如 https://<username>.github.io）
-  site: 'https://example.com',
+  // GitHub Pages 正式站点域名
+  site: 'https://zss992612.github.io',
   integrations: [mdx()],
   vite: {
     plugins: [tailwindcss()],
   },
   markdown: {
+    processor: unified({
+      remarkPlugins: [remarkMath],
+      rehypePlugins: [rehypeKatex],
+    }),
     shikiConfig: {
       themes: {
         light: 'github-light',

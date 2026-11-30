@@ -1,120 +1,489 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import NoteCard from '../../components/cards/NoteCard.astro';
 import {
-  encodeTagPath,
-  getCrossCategoryLeafTags,
-  getTagTree,
+  getAllTagsWithCounts,
+  getCategoryTree,
+  getProjectMap,
+  getPublishedNotes,
 } from '../../utils/content';
 
-const [tagTree, crossCategoryLeaves] = await Promise.all([
-  getTagTree(),
-  getCrossCategoryLeafTags(),
+const [notes, categoryTree, allTags, projectMap] = await Promise.all([
+  getPublishedNotes(),
+  getCategoryTree(),
+  getAllTagsWithCounts(),
+  getProjectMap(),
 ]);
-
-const totalSubtags = tagTree.reduce((sum, node) => sum + node.children.length, 0);
 ---
 
-<BaseLayout title="标签目录" description="按一级大类与二级子标签层级树浏览全部知识笔记。">
-  <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-8">
-    <header class="card-surface p-6">
-      <h1 class="text-2xl font-extrabold text-[var(--text-primary)]">层级标签目录</h1>
-      <p class="mt-1.5 text-sm text-[var(--text-secondary)]">
-        共 {tagTree.length} 个一级大类、{totalSubtags} 个细分标签。支持按精确层级路径筛选，也可一键汇总跨大类同名子标签。
+<BaseLayout
+  title="标签与领域筛选"
+  description="按 9 大一级知识领域与多选次级标签自由组合筛选笔记，支持先选大类再细化，或直接跨领域筛选。"
+>
+  <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-6">
+    <header class="space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+          标签与领域筛选
+        </h1>
+        <span class="rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary)]">
+          {notes.length} 篇笔记 · {categoryTree.length} 大领域 · {allTags.length} 个次级标签
+        </span>
+      </div>
+      <p class="text-sm text-[var(--text-secondary)]">
+        每篇笔记必属于至少 1 个一级大类。你可以先选定一级大类再叠加次级标签，也可以直接点选一个或多个次级标签跨领域检索。
       </p>
     </header>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-      {tagTree.map((primary) => (
-        <section class="card-surface p-6 flex flex-col justify-between gap-4">
-          <div class="space-y-4">
-            <div class="flex items-start justify-between gap-3 border-b border-[var(--border-default)] pb-4">
-              <div class="flex items-start gap-3">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-default)] text-lg">
-                  {primary.icon}
-                </span>
-                <div>
-                  <h2 class="text-lg font-bold text-[var(--text-primary)]">
-                    <a
-                      href={`/tags/${encodeTagPath(primary.name)}/`}
-                      class="hover:text-[var(--accent-primary)] transition-colors"
-                    >
-                      #{primary.name}
-                    </a>
-                  </h2>
-                  <p class="mt-1 text-xs text-[var(--text-secondary)]">
-                    {primary.description}
-                  </p>
-                </div>
-              </div>
-
-              <a
-                href={`/tags/${encodeTagPath(primary.name)}/`}
-                class="shrink-0 rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-primary)] hover:opacity-90 transition-opacity"
-              >
-                {primary.count} 篇
-              </a>
-            </div>
-
-            {primary.children.length > 0 ? (
-              <div class="space-y-2">
-                <div class="text-xs font-medium text-[var(--text-muted)]">下属细分标签</div>
-                <div class="flex flex-wrap gap-2">
-                  {primary.children.map((sub) => (
-                    <a
-                      href={`/tags/${encodeTagPath(sub.fullPath)}/`}
-                      class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-primary)] transition-colors"
-                    >
-                      <span>{sub.name}</span>
-                      <span class="text-[var(--text-muted)]">{sub.count}</span>
-                    </a>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <p class="text-xs text-[var(--text-muted)]">
-                暂无更细分的二级子标签，笔记直接归属在一级大类下。
-              </p>
-            )}
-          </div>
-
-          <div class="pt-1 text-right">
-            <a
-              href={`/tags/${encodeTagPath(primary.name)}/`}
-              class="text-xs font-medium text-[var(--accent-primary)] hover:underline"
-            >
-              浏览 #{primary.name} 全部笔记 →
-            </a>
-          </div>
-        </section>
-      ))}
-    </div>
-
-    {crossCategoryLeaves.length > 0 && (
-      <section class="card-surface p-6 space-y-4">
-        <div>
-          <h2 class="text-lg font-bold text-[var(--text-primary)]">跨大类同名子标签汇总</h2>
-          <p class="mt-1 text-xs sm:text-sm text-[var(--text-secondary)]">
-            以下子标签同时出现在多个一级大类中，点击可跨越分类汇总查看全站全部相关笔记。
-          </p>
+    <!-- 多维筛选控制台 -->
+    <section
+      aria-label="标签筛选控制台"
+      class="card-surface p-5 space-y-5"
+    >
+      <!-- 第一行：一级大类（单选，含全部） -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            一级大类（单选）
+          </h2>
+          <span class="text-xs text-[var(--text-muted)]">
+            固定 9 大核心知识领域
+          </span>
         </div>
 
-        <div class="flex flex-wrap gap-2.5">
-          {crossCategoryLeaves.map((item) => (
-            <a
-              href={`/tags/all/${encodeURIComponent(item.leaf)}/`}
-              class="inline-flex items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3.5 py-2 text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-primary)] transition-colors"
+        <div class="flex flex-wrap gap-2" role="group" aria-label="一级大类筛选">
+          <button
+            type="button"
+            data-filter-category=""
+            data-active="true"
+            aria-pressed="true"
+            class="filter-pill inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3 py-1.5 text-xs sm:text-sm font-medium text-[var(--text-secondary)] transition-colors cursor-pointer"
+          >
+            <span>全部领域</span>
+            <span class="filter-count rounded-full bg-[var(--bg-surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
+              {notes.length}
+            </span>
+          </button>
+
+          {categoryTree.map((cat) => (
+            <button
+              type="button"
+              data-filter-category={cat.name}
+              data-active="false"
+              aria-pressed="false"
+              class:list={[
+                'filter-pill inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer',
+                cat.count > 0 ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]',
+              ]}
             >
-              <span>全站 #{item.leaf}</span>
-              <span class="text-[var(--text-muted)]">
-                ({item.primaryTags.join(' + ')})
+              <span>{cat.icon}</span>
+              <span>{cat.name}</span>
+              <span class="filter-count rounded-full bg-[var(--bg-surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
+                {cat.count}
               </span>
-              <span class="rounded-full bg-[var(--bg-surface)] px-2 py-0.5 text-xs text-[var(--accent-primary)] border border-[var(--border-default)]">
-                {item.count} 篇
-              </span>
-            </a>
+            </button>
           ))}
         </div>
-      </section>
-    )}
+      </div>
+
+      <!-- 第二行：次级标签（多选 + AND/OR 切换） -->
+      <div class="space-y-2.5 pt-4 border-t border-[var(--border-default)]">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              次级标签（可多选）
+            </h2>
+            <span id="subtag-scope-hint" class="text-xs text-[var(--text-muted)]">
+              显示全站标签
+            </span>
+          </div>
+
+          <div class="inline-flex items-center rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] p-0.5 text-xs" role="group" aria-label="多标签匹配模式">
+            <button
+              type="button"
+              data-filter-mode="and"
+              data-active="true"
+              aria-pressed="true"
+              class="mode-btn rounded-md px-2.5 py-1 font-medium text-[var(--text-secondary)] transition-colors cursor-pointer"
+            >
+              同时满足 (AND)
+            </button>
+            <button
+              type="button"
+              data-filter-mode="or"
+              data-active="false"
+              aria-pressed="false"
+              class="mode-btn rounded-md px-2.5 py-1 font-medium text-[var(--text-secondary)] transition-colors cursor-pointer"
+            >
+              任一满足 (OR)
+            </button>
+          </div>
+        </div>
+
+        <div id="subtag-list" class="flex flex-wrap gap-2" role="group" aria-label="次级标签筛选">
+          {allTags.map((item) => (
+            <button
+              type="button"
+              data-filter-tag={item.tag}
+              data-active="false"
+              aria-pressed="false"
+              class="filter-pill inline-flex items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors cursor-pointer"
+            >
+              <span>#{item.tag}</span>
+              <span data-tag-count class="filter-count text-[11px] opacity-75">
+                {item.count}
+              </span>
+            </button>
+          ))}
+        </div>
+        <p id="subtag-empty-hint" class="hidden text-xs text-[var(--text-muted)]">
+          当前选定领域下暂未关联次级标签。
+        </p>
+      </div>
+
+      <!-- 已选条件汇总 & 一键清空 -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--border-default)]">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-semibold text-[var(--text-primary)]">
+            共匹配 <span id="matched-count" class="text-[var(--accent-primary)] font-bold">{notes.length}</span> 篇笔记
+          </span>
+          <div id="active-chips" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+
+        <button
+          type="button"
+          id="reset-filters"
+          class="hidden rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
+        >
+          清空筛选
+        </button>
+      </div>
+    </section>
+
+    <!-- 匹配结果列表 -->
+    <section aria-label="筛选结果列表" class="space-y-4">
+      <div id="notes-grid" class="space-y-4">
+        {notes.map((note) => (
+          <div
+            data-note-item
+            data-categories={JSON.stringify(note.data.categories)}
+            data-tags={JSON.stringify(note.data.tags)}
+          >
+            <NoteCard
+              note={note}
+              project={note.data.project ? projectMap.get(note.data.project) : undefined}
+            />
+          </div>
+        ))}
+      </div>
+
+      <div
+        id="filter-empty-state"
+        class="hidden card-surface p-8 text-center space-y-3"
+      >
+        <p class="text-sm text-[var(--text-secondary)]">
+          当前筛选条件组合下暂无匹配的笔记。
+        </p>
+        <button
+          type="button"
+          id="empty-reset-btn"
+          class="inline-flex items-center justify-center rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--accent-on-primary)] hover:bg-[var(--accent-hover)] transition-colors cursor-pointer"
+        >
+          重置所有筛选条件
+        </button>
+      </div>
+    </section>
   </div>
 </BaseLayout>
+
+<style>
+  .filter-pill:hover {
+    border-color: var(--border-hover);
+    color: var(--accent-primary);
+  }
+
+  .filter-pill[data-active='true'] {
+    background-color: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: var(--accent-on-primary);
+  }
+
+  .filter-pill[data-active='true'] .filter-count {
+    background-color: transparent;
+    color: var(--accent-on-primary);
+    opacity: 0.9;
+  }
+
+  .mode-btn[data-active='true'] {
+    background-color: var(--bg-surface);
+    color: var(--accent-primary);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const categoryButtons = Array.from(document.querySelectorAll('[data-filter-category]'));
+    const tagButtons = Array.from(document.querySelectorAll('[data-filter-tag]'));
+    const modeButtons = Array.from(document.querySelectorAll('[data-filter-mode]'));
+    const noteItems = Array.from(document.querySelectorAll('[data-note-item]'));
+
+    const scopeHint = document.getElementById('subtag-scope-hint');
+    const subtagEmptyHint = document.getElementById('subtag-empty-hint');
+    const matchedCountEl = document.getElementById('matched-count');
+    const activeChipsEl = document.getElementById('active-chips');
+    const resetBtn = document.getElementById('reset-filters');
+    const emptyResetBtn = document.getElementById('empty-reset-btn');
+    const emptyStateEl = document.getElementById('filter-empty-state');
+
+    const validCategories = new Set(
+      categoryButtons
+        .map((btn) => btn.getAttribute('data-filter-category') || '')
+        .filter(Boolean),
+    );
+    const validTags = new Set(
+      tagButtons
+        .map((btn) => btn.getAttribute('data-filter-tag') || '')
+        .filter(Boolean),
+    );
+
+    const parsedNotes = noteItems.map((el) => {
+      let categories = [];
+      let tags = [];
+      try {
+        categories = JSON.parse(el.getAttribute('data-categories') || '[]');
+      } catch (_) {}
+      try {
+        tags = JSON.parse(el.getAttribute('data-tags') || '[]');
+      } catch (_) {}
+      return {
+        el,
+        categories,
+        tags,
+        categorySet: new Set(categories),
+        tagSet: new Set(tags),
+      };
+    });
+
+    const state = {
+      category: '',
+      tags: [],
+      mode: 'and',
+    };
+
+    function readStateFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const rawCategory = (params.get('category') || '').trim();
+      state.category = validCategories.has(rawCategory) ? rawCategory : '';
+
+      const rawTags = (params.get('tags') || '')
+        .split(',')
+        .map((t) => t.trim())
+        .filter((t) => t && validTags.has(t));
+      state.tags = Array.from(new Set(rawTags));
+
+      const rawMode = (params.get('mode') || '').trim().toLowerCase();
+      state.mode = rawMode === 'or' ? 'or' : 'and';
+    }
+
+    function syncUrl() {
+      const params = new URLSearchParams();
+      if (state.category) {
+        params.set('category', state.category);
+      }
+      if (state.tags.length > 0) {
+        params.set('tags', state.tags.join(','));
+      }
+      if (state.mode !== 'and') {
+        params.set('mode', state.mode);
+      }
+      const query = params.toString();
+      const targetUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+      window.history.replaceState({}, '', targetUrl);
+    }
+
+    function createActiveChip(label, onRemove) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className =
+        'inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent-primary)] hover:opacity-85 transition-opacity cursor-pointer';
+      const textSpan = document.createElement('span');
+      textSpan.textContent = label;
+      const closeSpan = document.createElement('span');
+      closeSpan.textContent = '×';
+      closeSpan.className = 'text-sm leading-none opacity-75';
+      chip.appendChild(textSpan);
+      chip.appendChild(closeSpan);
+      chip.addEventListener('click', onRemove);
+      return chip;
+    }
+
+    function render() {
+      // 1. Update category buttons
+      categoryButtons.forEach((btn) => {
+        const val = btn.getAttribute('data-filter-category') || '';
+        const isActive = val === state.category;
+        btn.setAttribute('data-active', isActive ? 'true' : 'false');
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
+
+      // 2. Update mode buttons
+      modeButtons.forEach((btn) => {
+        const val = btn.getAttribute('data-filter-mode') || 'and';
+        const isActive = val === state.mode;
+        btn.setAttribute('data-active', isActive ? 'true' : 'false');
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
+
+      // 3. Compute subtag counts inside active category (or site-wide if empty)
+      const notesInCategory = state.category
+        ? parsedNotes.filter((n) => n.categorySet.has(state.category))
+        : parsedNotes;
+
+      const dynamicTagCounts = new Map();
+      notesInCategory.forEach((n) => {
+        n.tagSet.forEach((tag) => {
+          dynamicTagCounts.set(tag, (dynamicTagCounts.get(tag) || 0) + 1);
+        });
+      });
+
+      const selectedTagSet = new Set(state.tags);
+      let visibleSubtagCount = 0;
+
+      tagButtons.forEach((btn) => {
+        const tag = btn.getAttribute('data-filter-tag') || '';
+        const isSelected = selectedTagSet.has(tag);
+        const count = dynamicTagCounts.get(tag) || 0;
+
+        const countEl = btn.querySelector('[data-tag-count]');
+        if (countEl) {
+          countEl.textContent = String(count);
+        }
+
+        const shouldHide = Boolean(state.category) && count === 0 && !isSelected;
+        btn.classList.toggle('hidden', shouldHide);
+        if (!shouldHide) {
+          visibleSubtagCount += 1;
+        }
+
+        btn.setAttribute('data-active', isSelected ? 'true' : 'false');
+        btn.setAttribute('aria-pressed', String(isSelected));
+      });
+
+      if (scopeHint) {
+        scopeHint.textContent = state.category
+          ? `仅显示「${state.category}」下的关联标签`
+          : '显示全站标签';
+      }
+      if (subtagEmptyHint) {
+        subtagEmptyHint.classList.toggle('hidden', visibleSubtagCount > 0);
+      }
+
+      // 4. Filter note cards
+      let visibleNotesCount = 0;
+      parsedNotes.forEach((note) => {
+        const matchesCategory = !state.category || note.categorySet.has(state.category);
+        let matchesTags = true;
+        if (state.tags.length > 0) {
+          if (state.mode === 'or') {
+            matchesTags = state.tags.some((t) => note.tagSet.has(t));
+          } else {
+            matchesTags = state.tags.every((t) => note.tagSet.has(t));
+          }
+        }
+
+        const isVisible = matchesCategory && matchesTags;
+        note.el.classList.toggle('hidden', !isVisible);
+        if (isVisible) {
+          visibleNotesCount += 1;
+        }
+      });
+
+      if (matchedCountEl) {
+        matchedCountEl.textContent = String(visibleNotesCount);
+      }
+      if (emptyStateEl) {
+        emptyStateEl.classList.toggle('hidden', visibleNotesCount > 0);
+      }
+
+      // 5. Render active filter chips & reset visibility
+      const hasAnyFilter = Boolean(state.category) || state.tags.length > 0;
+      if (resetBtn) {
+        resetBtn.classList.toggle('hidden', !hasAnyFilter && state.mode === 'and');
+      }
+
+      if (activeChipsEl) {
+        activeChipsEl.innerHTML = '';
+        if (state.category) {
+          activeChipsEl.appendChild(
+            createActiveChip(`大类: ${state.category}`, () => {
+              state.category = '';
+              syncUrl();
+              render();
+            }),
+          );
+        }
+        state.tags.forEach((tag) => {
+          activeChipsEl.appendChild(
+            createActiveChip(`#${tag}`, () => {
+              state.tags = state.tags.filter((t) => t !== tag);
+              syncUrl();
+              render();
+            }),
+          );
+        });
+      }
+    }
+
+    categoryButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-filter-category') || '';
+        state.category = state.category === val ? '' : val;
+        syncUrl();
+        render();
+      });
+    });
+
+    tagButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tag = btn.getAttribute('data-filter-tag') || '';
+        if (!tag) return;
+        if (state.tags.includes(tag)) {
+          state.tags = state.tags.filter((t) => t !== tag);
+        } else {
+          state.tags = [...state.tags, tag];
+        }
+        syncUrl();
+        render();
+      });
+    });
+
+    modeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-filter-mode') === 'or' ? 'or' : 'and';
+        state.mode = mode;
+        syncUrl();
+        render();
+      });
+    });
+
+    function resetAll() {
+      state.category = '';
+      state.tags = [];
+      state.mode = 'and';
+      syncUrl();
+      render();
+    }
+
+    if (resetBtn) resetBtn.addEventListener('click', resetAll);
+    if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetAll);
+
+    window.addEventListener('popstate', () => {
+      readStateFromUrl();
+      render();
+    });
+
+    readStateFromUrl();
+    render();
+  })();
+</script>

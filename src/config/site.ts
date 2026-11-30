@@ -13,28 +13,59 @@ export interface PrimaryTagConfig {
 
 export const PRIMARY_TAGS: PrimaryTagConfig[] = [
   {
-    name: 'AI工程',
+    name: '基础知识',
+    icon: '📐',
+    description: '数学基础、深度学习原理、PyTorch 与底层编程',
+  },
+  {
+    name: '模型架构',
+    icon: '🧠',
+    description: 'Transformer、Attention、MoE、长上下文与位置编码',
+  },
+  {
+    name: '预训练',
+    icon: '🏗️',
+    description: '数据工程、Tokenizer、Scaling Law 与训练稳定性',
+  },
+  {
+    name: '后训练与RL',
+    icon: '🎯',
+    description: 'SFT、RLHF、DPO、GRPO、推理模型与蒸馏',
+  },
+  {
+    name: 'AI Infra',
+    icon: '⚙️',
+    description: '推理加速、量化、vLLM / SGLang、CUDA / Triton 与分布式并行',
+  },
+  {
+    name: 'Agent',
     icon: '🤖',
-    description: 'AI Agent 协作、开发工具链与工程实践',
+    description: 'RAG、Tool-Use、Memory、Multi-Agent 与 Context 工程',
   },
   {
-    name: '知识体系',
-    icon: '🧭',
-    description: '信息架构、笔记方法论与长期沉淀',
+    name: '模型评测',
+    icon: '📊',
+    description: 'Benchmark、模型横向对比与前沿论文速递',
   },
   {
-    name: '随笔',
+    name: '工程工具',
+    icon: '🛠️',
+    description: 'AI 编程工作流、开发环境与效率工具实践',
+  },
+  {
+    name: '随笔与面经',
     icon: '✍️',
-    description: '写作思考、日常记录与独立观察',
+    description: '面试复盘、八股整理、个人思考与日常记录',
   },
 ];
 
 export const SITE = {
-  title: '知识花园 · 个人笔记',
-  shortTitle: '知识花园',
-  subtitle: '面向多 AI 协作与长期沉淀的轻量数字花园',
-  description: '基于 Astro、MDX 与 Pagefind 构建的个人博客与知识笔记系统，支持时间流、项目集与层级标签多维检索。',
-  author: 'Goku',
+  title: '徐徐图汁 · 个人知识笔记',
+  shortTitle: '徐徐图汁',
+  subtitle: '记录大模型架构、训练、AI Infra 与 Agent 工程的长期学习笔记',
+  description: '徐徐图汁的个人博客与知识笔记站，基于 Astro、MDX 与 Pagefind 构建，支持时间流、项目集与层级标签多维检索。',
+  author: '徐徐图汁',
+  avatar: '/images/avatar.jpg',
   defaultTheme: 'sky-blue' as ThemePreset['id'],
   primaryTags: PRIMARY_TAGS,
   nav: [

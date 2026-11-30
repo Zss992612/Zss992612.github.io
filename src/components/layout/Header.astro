@@ -27,9 +27,13 @@ function isActive(href: string): boolean {
   >
     <div class="flex items-center gap-6">
       <a href="/" class="flex items-center gap-2.5 group">
-        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-[var(--accent-on-primary)] text-sm font-bold shadow-sm">
-          知
-        </span>
+        <img
+          src={SITE.avatar}
+          alt={SITE.shortTitle}
+          width="36"
+          height="36"
+          class="h-9 w-9 rounded-full object-cover border border-[var(--border-default)] shadow-sm transition-transform duration-150 group-hover:scale-105"
+        />
         <span class="text-base font-bold tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">
           {SITE.shortTitle}
         </span>

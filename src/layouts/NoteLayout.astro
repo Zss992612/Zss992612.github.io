@@ -7,7 +7,7 @@ import type {
   ProjectEntry,
   ReadingStats,
 } from '../utils/content';
-import { encodeTagPath, formatDate, formatTagLabel } from '../utils/content';
+import { buildFilterUrl, formatDate } from '../utils/content';
 
 interface Props {
   note: NoteEntry;
@@ -174,12 +174,20 @@ const hasUpdated = Boolean(
           </p>
 
           <div class="mt-4 flex flex-wrap gap-2" data-pagefind-ignore>
+            {note.data.categories.map((category) => (
+              <a
+                href={buildFilterUrl({ category })}
+                class="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent-primary)] hover:opacity-90 transition-opacity"
+              >
+                {category}
+              </a>
+            ))}
             {note.data.tags.map((tag) => (
               <a
-                href={`/tags/${encodeTagPath(tag)}/`}
-                class="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-primary)] transition-colors"
+                href={buildFilterUrl({ tags: [tag] })}
+                class="rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--accent-primary)] transition-colors"
               >
-                #{formatTagLabel(tag)}
+                #{tag}
               </a>
             ))}
           </div>

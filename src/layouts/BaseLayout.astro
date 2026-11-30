@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import 'katex/dist/katex.min.css';
 import { SITE } from '../config/site';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
@@ -22,7 +23,8 @@ const fullTitle = title ? `${title} | ${SITE.shortTitle}` : SITE.title;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+    <link rel="icon" type="image/jpeg" href={SITE.avatar} />
+    <link rel="apple-touch-icon" href={SITE.avatar} />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
     <script is:inline define:vars={{ defaultTheme: SITE.defaultTheme }}>
       (function () {

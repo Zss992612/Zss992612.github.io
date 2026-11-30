@@ -212,6 +212,19 @@
   margin: 2rem 0;
 }
 
+/* KaTeX 数学公式排版 */
+.prose-note .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.4rem 0;
+  margin: 1.1rem 0;
+}
+
+.prose-note .katex {
+  font-size: 1.04em;
+  color: var(--text-primary);
+}
+
 /* 笔记阅读页宽幅切换（沉浸宽幅：收起左右双栏） */
 #note-article {
   transition: max-width 0.2s ease;

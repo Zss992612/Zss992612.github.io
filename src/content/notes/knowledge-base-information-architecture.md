@@ -3,7 +3,8 @@ title: "知识库的信息架构：时间流、项目与标签如何互补"
 description: "探讨个人笔记为什么不能只靠单一文件夹分类，而需要时间轴、项目聚合与主题标签三重视角协同。"
 pubDate: 2026-09-20
 updatedDate: 2026-11-18
-tags: ["知识体系/知识管理", "知识体系/架构设计"]
+categories: ["工程工具", "随笔与面经"]
+tags: ["知识系统", "思考方法"]
 project: "personal-knowledge-os"
 draft: false
 ---

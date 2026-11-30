@@ -9,13 +9,13 @@ export async function GET(context: APIContext) {
   return rss({
     title: SITE.title,
     description: SITE.description,
-    site: context.site ?? 'https://example.com',
+    site: context.site ?? 'https://zss992612.github.io',
     items: notes.map((note) => ({
       title: note.data.title,
       description: note.data.description,
       pubDate: getEffectiveDate(note),
       link: `/notes/${note.id}/`,
-      categories: note.data.tags,
+      categories: Array.from(new Set([...note.data.categories, ...note.data.tags])),
     })),
     customData: '<language>zh-CN</language>',
   });
