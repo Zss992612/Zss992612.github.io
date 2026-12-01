@@ -11,14 +11,35 @@ const projects = await getProjectsWithCounts();
     <header class="card-surface p-6">
       <h1 class="text-2xl font-extrabold text-[var(--text-primary)]">项目集</h1>
       <p class="mt-1.5 text-sm text-[var(--text-secondary)]">
-        共 {projects.length} 个项目专题。点击任意项目卡片可查看项目说明与该专题下全部关联笔记。
+        {projects.length > 0
+          ? `共 ${projects.length} 个项目专题。点击任意项目卡片可查看项目说明与该专题下全部关联笔记。`
+          : '暂未收录独立项目专题，后续实践项目与开源工具会整理收录在这里。'}
       </p>
     </header>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-      {projects.map(({ entry, noteCount }) => (
-        <ProjectCard project={entry} noteCount={noteCount} />
-      ))}
-    </div>
+    {projects.length > 0 ? (
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {projects.map(({ entry, noteCount }) => (
+          <ProjectCard project={entry} noteCount={noteCount} />
+        ))}
+      </div>
+    ) : (
+      <div class="card-surface p-10 text-center space-y-3">
+        <p class="text-sm font-medium text-[var(--text-primary)]">
+          项目专题正在沉淀中
+        </p>
+        <p class="text-xs text-[var(--text-secondary)]">
+          目前可以先按时间顺序或知识领域浏览已发布的论文学习笔记。
+        </p>
+        <div class="pt-1 flex items-center justify-center gap-4 text-xs font-medium">
+          <a href="/timeline/" class="text-[var(--accent-primary)] hover:underline">
+            浏览时间流 →
+          </a>
+          <a href="/tags/" class="text-[var(--accent-primary)] hover:underline">
+            前往多维筛选台 →
+          </a>
+        </div>
+      </div>
+    )}
   </div>
 </BaseLayout>
