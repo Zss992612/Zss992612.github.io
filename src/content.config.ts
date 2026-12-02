@@ -5,13 +5,24 @@ import { PRIMARY_TAGS } from './config/site';
 
 const primaryTagNames = PRIMARY_TAGS.map((t) => t.name) as [string, ...string[]];
 
+const frontmatterDateSchema = z.preprocess((value) => {
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    // 若写了不带时区偏移的本地时间戳，统一按东八区（+08:00）解析，保证本地与 CI（UTC）顺序一致
+    if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2})?$/.test(trimmed)) {
+      return `${trimmed.replace(' ', 'T')}+08:00`;
+    }
+  }
+  return value;
+}, z.coerce.date());
+
 const notes = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/notes' }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    pubDate: z.coerce.date(),
-    updatedDate: z.coerce.date().optional(),
+    pubDate: frontmatterDateSchema,
+    updatedDate: frontmatterDateSchema.optional(),
     categories: z
       .array(z.enum(primaryTagNames))
       .min(1, '至少需要选择 1 个一级大类'),

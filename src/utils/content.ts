@@ -27,15 +27,47 @@ export interface TimelineYearGroup {
   notes: NoteEntry[];
 }
 
+const SITE_TIMEZONE = 'Asia/Shanghai';
+
+const siteDateFormatter = new Intl.DateTimeFormat('en-US', {
+  timeZone: SITE_TIMEZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+function getDateParts(date: Date): { year: string; month: string; day: string } {
+  const parts = siteDateFormatter.formatToParts(date);
+  let year = '';
+  let month = '';
+  let day = '';
+
+  for (const part of parts) {
+    if (part.type === 'year') year = part.value;
+    else if (part.type === 'month') month = part.value;
+    else if (part.type === 'day') day = part.value;
+  }
+
+  return { year, month, day };
+}
+
 export function getEffectiveDate(note: NoteEntry): Date {
   return note.data.updatedDate ?? note.data.pubDate;
 }
 
 export function formatDate(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
+  const { year, month, day } = getDateParts(date);
   return `${year}-${month}-${day}`;
+}
+
+export function compareNotesByDateDesc(a: NoteEntry, b: NoteEntry): number {
+  const effectiveDiff = getEffectiveDate(b).valueOf() - getEffectiveDate(a).valueOf();
+  if (effectiveDiff !== 0) return effectiveDiff;
+
+  const pubDiff = b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
+  if (pubDiff !== 0) return pubDiff;
+
+  return b.id.localeCompare(a.id, 'en');
 }
 
 export function buildFilterUrl(opts: {
@@ -64,9 +96,7 @@ export async function getPublishedNotes(): Promise<NoteEntry[]> {
     ? allNotes.filter((note) => !note.data.draft)
     : allNotes;
 
-  return visibleNotes.sort(
-    (a, b) => getEffectiveDate(b).valueOf() - getEffectiveDate(a).valueOf(),
-  );
+  return visibleNotes.sort(compareNotesByDateDesc);
 }
 
 export async function getProjectsWithCounts(): Promise<ProjectWithCount[]> {
@@ -170,7 +200,7 @@ export function groupNotesByYear(notes: NoteEntry[]): TimelineYearGroup[] {
   const groups = new Map<number, NoteEntry[]>();
 
   for (const note of notes) {
-    const year = getEffectiveDate(note).getFullYear();
+    const year = Number(getDateParts(getEffectiveDate(note)).year);
     const list = groups.get(year) ?? [];
     list.push(note);
     groups.set(year, list);
@@ -231,7 +261,7 @@ export function getRelatedNotes(
     .filter((item) => item.score > 0)
     .sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
-      return getEffectiveDate(b.candidate).valueOf() - getEffectiveDate(a.candidate).valueOf();
+      return compareNotesByDateDesc(a.candidate, b.candidate);
     })
     .slice(0, limit)
     .map((item) => item.candidate);
