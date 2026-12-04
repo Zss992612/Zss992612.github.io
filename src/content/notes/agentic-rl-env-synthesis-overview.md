@@ -5,6 +5,7 @@ pubDate: 2026-12-03
 updatedDate: 2026-12-03
 categories: ["后训练与RL"]
 tags: ["强化学习", "环境合成", "技术综述"]
+project: "agentic-rl-scaling"
 draft: false
 ---
 
